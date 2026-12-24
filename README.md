@@ -79,17 +79,17 @@ compartes una grabación en una incidencia, recuerda que es audio de tu casa: re
 TypeScript estricto, Vite y Vitest, sin framework de interfaz. La lógica no depende de la interfaz
 y ningún módulo contiene valores propios del violín: todos reciben el perfil del instrumento activo.
 
-| Carpeta | Qué hace |
-| --- | --- |
+| Carpeta           | Qué hace                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
 | `src/instruments` | Un perfil de datos por instrumento: registro, claves, transposición, cuerdas y parámetros de detección. |
-| `src/audio` | Micrófono (AudioWorklet), detección de frecuencia, claridad y volumen, y lectura y escritura de WAV. |
-| `src/score` | Lee MusicXML y genera la secuencia de notas esperadas, con avisos. |
-| `src/matcher` | Máquina de estados que compara lo tocado con lo esperado. |
-| `src/ui` | Partitura, indicador de afinación y controles. |
-| `src/lessons` | Lecciones como archivos de datos. |
-| `src/core` | Conversión entre frecuencia, nota y cents, y nombres de nota. |
-| `src/i18n` | Textos de la interfaz. |
-| `tools` | Evaluador de grabaciones. |
+| `src/audio`       | Micrófono (AudioWorklet), detección de frecuencia, claridad y volumen, y lectura y escritura de WAV.    |
+| `src/score`       | Lee MusicXML y genera la secuencia de notas esperadas, con avisos.                                      |
+| `src/matcher`     | Máquina de estados que compara lo tocado con lo esperado.                                               |
+| `src/ui`          | Partitura, indicador de afinación y controles.                                                          |
+| `src/lessons`     | Lecciones como archivos de datos.                                                                       |
+| `src/core`        | Conversión entre frecuencia, nota y cents, y nombres de nota.                                           |
+| `src/i18n`        | Textos de la interfaz.                                                                                  |
+| `tools`           | Evaluador de grabaciones.                                                                               |
 
 El nombre de la aplicación es provisional y se define solo en `src/config.ts`.
 
