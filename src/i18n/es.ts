@@ -6,7 +6,26 @@ export const es = {
   'lesson.label': 'Lección',
   'lesson.level': 'Nivel {level}',
   'file.label': 'Tu partitura (.musicxml, .xml, .mxl)',
-  'file.own': 'Partitura propia: {name}',
+  'library.title': 'Mi biblioteca',
+  'library.remove': 'Quitar de la biblioteca',
+  'library.confirm': '¿Quitar «{name}» de tu biblioteca? El archivo original no se borra.',
+  'library.notSaved':
+    'El navegador no ha podido guardar la partitura. Puedes estudiarla ahora, pero no seguirá aquí la próxima vez.',
+  'library.error': 'No se ha podido quitar la partitura.',
+
+  'view.label': 'Sección',
+  'view.practice': 'Practicar',
+  'view.tuner': 'Afinador',
+
+  'tuner.start': 'Empezar a afinar',
+  'tuner.stop': 'Parar',
+  'tuner.auto': 'Detectar cuerda',
+  'tuner.strings': 'Cuerda',
+  'tuner.play': 'Toca una cuerda al aire',
+  'tunerStatus.inTune': 'Afinada',
+  'tunerStatus.high': 'Alta: afloja la cuerda',
+  'tunerStatus.low': 'Baja: tensa la cuerda poco a poco',
+
   'part.label': 'Parte',
   'score.untitled': 'Sin título',
 
