@@ -5,6 +5,7 @@ import { attributes, BASS, measure, note, score } from '../../tests/fixtures/mus
 import { type SynthSegment, synth } from '../../tests/synth.ts';
 import { noteName } from '../core/pitch.ts';
 import { evaluateSamples } from '../evaluate.ts';
+import { suggestFingering } from '../instruments/fingering.ts';
 import { instruments } from '../instruments/index.ts';
 import { violin } from '../instruments/violin.ts';
 import { holdMs } from '../matcher/matcher.ts';
@@ -20,17 +21,57 @@ function perform(notes: ExpectedNote[], options: Parameters<typeof synth>[1] = {
 
 describe('lecciones de violín', () => {
   const lessons = lessonsFor('violin');
+  const byId = (id: string) => {
+    const lesson = lessons.find((l) => l.id === id);
+    if (!lesson) throw new Error(`Falta la lección ${id}`);
+    return lesson;
+  };
+  const read = async (id: string) =>
+    parseMusicXml(await loadLesson('violin', byId(id)), violin).parts[0];
 
-  it('hay dos lecciones, con título y nivel', () => {
-    expect(lessons.map((l) => [l.id, l.level])).toEqual([
-      ['cuerdas-al-aire', 1],
-      ['escala-re-mayor', 2],
-    ]);
+  it('están ordenadas por nivel, con título e identificador único', () => {
+    const levels = lessons.map((l) => l.level);
+    expect(levels).toEqual(levels.toSorted((a, b) => a - b));
+    expect(new Set(levels)).toEqual(new Set([1, 2]));
+    expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
     for (const lesson of lessons) expect(lesson.title.es).toBeTruthy();
   });
 
+  it('el nivel 1 solo usa cuerdas al aire y el nivel 2 no sale de la primera posición', async () => {
+    for (const lesson of lessons) {
+      for (const n of (await read(lesson.id)).notes) {
+        const finger = suggestFingering(n.soundingMidi, violin)?.finger;
+        if (lesson.level === 1) expect(finger, lesson.id).toBe(0);
+        else expect(finger, lesson.id).toEqual(expect.any(Number));
+      }
+    }
+  });
+
+  it('todos los compases están completos (4 negras)', async () => {
+    for (const lesson of lessons) {
+      const beats: number[] = [];
+      for (const n of (await read(lesson.id)).notes) {
+        const bar = n.refs[0].measure;
+        beats[bar] = (beats[bar] ?? 0) + n.quarters;
+      }
+      expect(new Set(beats), lesson.id).toEqual(new Set([4]));
+    }
+  });
+
+  it('las escalas de La y Sol mayor suben y bajan una octava con sus alteraciones', async () => {
+    const names = async (id: string) =>
+      (await read(id)).notes.map((n) => noteName(n, 'solfege')).join(' ');
+    expect(await names('escala-la-mayor')).toBe(
+      'La4 Si4 Do♯5 Re5 Mi5 Fa♯5 Sol♯5 La5 Sol♯5 Fa♯5 Mi5 Re5 Do♯5 Si4 La4',
+    );
+    expect(await names('escala-sol-mayor')).toBe(
+      'Sol3 La3 Si3 Do4 Re4 Mi4 Fa♯4 Sol4 Fa♯4 Mi4 Re4 Do4 Si3 La3 Sol3',
+    );
+  });
+
   it('cuerdas al aire: Sol, Re, La y Mi, sin avisos', async () => {
-    const part = parseMusicXml(await loadLesson('violin', lessons[0]), violin).parts[0];
+    const part = parseMusicXml(await loadLesson('violin', byId('cuerdas-al-aire')), violin)
+      .parts[0];
     expect(part.warnings).toEqual([]);
     expect(part.notes.map((n) => n.soundingMidi)).toEqual([
       ...(violin.strings ?? []),
@@ -39,7 +80,8 @@ describe('lecciones de violín', () => {
   });
 
   it('escala de Re mayor: sube y baja una octava con Fa♯ y Do♯', async () => {
-    const part = parseMusicXml(await loadLesson('violin', lessons[1]), violin).parts[0];
+    const part = parseMusicXml(await loadLesson('violin', byId('escala-re-mayor')), violin)
+      .parts[0];
     expect(part.warnings).toEqual([]);
     expect(part.notes.map((n) => noteName(n, 'solfege')).join(' ')).toBe(
       'Re4 Mi4 Fa♯4 Sol4 La4 Si4 Do♯5 Re5 Do♯5 Si4 La4 Sol4 Fa♯4 Mi4 Re4',
@@ -84,10 +126,10 @@ describe('lecciones de violín', () => {
       const full = evaluateSamples(play(1), 48000, expected, violin, 440, hold);
       expect(full.percent, lesson.id).toBe(100);
       expect(full.misses, lesson.id).toBe(0);
-      // Notas cortadas a la mitad: la lección no avanza. (Como mucho cuenta la primera nota, si
+      // Notas cortadas a la mitad: la lección no se completa. (Alguna nota suelta puede contar si
       // más adelante suena la misma altura con una figura más larga.)
       const half = evaluateSamples(play(0.5), 48000, expected, violin, 440, hold);
-      expect(half.hitAt[1], lesson.id).toBeNull();
+      expect(half.percent, lesson.id).toBeLessThan(50);
     }
   });
 
@@ -99,7 +141,8 @@ describe('lecciones de violín', () => {
   });
 
   it('se completa con el La4 a 442 Hz si la app usa ese diapasón', async () => {
-    const { notes } = parseMusicXml(await loadLesson('violin', lessons[1]), violin).parts[0];
+    const { notes } = parseMusicXml(await loadLesson('violin', byId('escala-re-mayor')), violin)
+      .parts[0];
     const expected = notes.map((n) => n.soundingMidi);
     const audio = perform(notes, { a4: 448 });
     expect(evaluateSamples(audio, 48000, expected, violin, 448).percent).toBe(100);
@@ -110,7 +153,8 @@ describe('lecciones de violín', () => {
   });
 
   it('una escala tocada ligada (sin silencios entre notas) también se completa', async () => {
-    const { notes } = parseMusicXml(await loadLesson('violin', lessons[1]), violin).parts[0];
+    const { notes } = parseMusicXml(await loadLesson('violin', byId('escala-re-mayor')), violin)
+      .parts[0];
     const legato = synth(
       notes.map((n) => ({ midi: n.soundingMidi, ms: 400 })),
       { noise: 0.01 },
@@ -125,7 +169,8 @@ describe('lecciones de violín', () => {
   });
 
   it('las notas equivocadas no completan la lección', async () => {
-    const { notes } = parseMusicXml(await loadLesson('violin', lessons[1]), violin).parts[0];
+    const { notes } = parseMusicXml(await loadLesson('violin', byId('escala-re-mayor')), violin)
+      .parts[0];
     const wrong = perform(notes.map((n) => ({ ...n, soundingMidi: n.soundingMidi + 1 })));
     const result = evaluateSamples(
       wrong,

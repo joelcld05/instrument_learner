@@ -2,13 +2,89 @@
   {
     "id": "cuerdas-al-aire",
     "level": 1,
-    "title": { "es": "Cuerdas al aire: Sol, Re, La y Mi" },
+    "title": {
+      "es": "Cuerdas al aire: Sol, Re, La y Mi"
+    },
     "file": "cuerdas-al-aire.musicxml"
+  },
+  {
+    "id": "cuerdas-re-y-la",
+    "level": 1,
+    "title": {
+      "es": "Cuerdas Re y La"
+    },
+    "file": "cuerdas-re-y-la.musicxml"
+  },
+  {
+    "id": "cambio-de-cuerda",
+    "level": 1,
+    "title": {
+      "es": "Cambio de cuerda: las cuatro cuerdas"
+    },
+    "file": "cambio-de-cuerda.musicxml"
+  },
+  {
+    "id": "dedos-cuerda-re",
+    "level": 2,
+    "title": {
+      "es": "Primeros dedos en la cuerda Re"
+    },
+    "file": "dedos-cuerda-re.musicxml"
+  },
+  {
+    "id": "dedos-cuerda-la",
+    "level": 2,
+    "title": {
+      "es": "Primeros dedos en la cuerda La"
+    },
+    "file": "dedos-cuerda-la.musicxml"
   },
   {
     "id": "escala-re-mayor",
     "level": 2,
-    "title": { "es": "Escala de Re mayor en una octava" },
+    "title": {
+      "es": "Escala de Re mayor en una octava"
+    },
     "file": "escala-re-mayor.musicxml"
+  },
+  {
+    "id": "melodia-re-mayor",
+    "level": 2,
+    "title": {
+      "es": "Melodía en Re mayor"
+    },
+    "file": "melodia-re-mayor.musicxml"
+  },
+  {
+    "id": "escala-la-mayor",
+    "level": 2,
+    "title": {
+      "es": "Escala de La mayor en una octava"
+    },
+    "file": "escala-la-mayor.musicxml"
+  },
+  {
+    "id": "melodia-la-mayor",
+    "level": 2,
+    "title": {
+      "es": "Melodía en La mayor"
+    },
+    "file": "melodia-la-mayor.musicxml"
+  },
+  {
+    "id": "escala-sol-mayor",
+    "level": 2,
+    "title": {
+      "es": "Escala de Sol mayor en una octava"
+    },
+    "file": "escala-sol-mayor.musicxml"
+  },
+  {
+    "id": "melodia-sol-mayor",
+    "level": 2,
+    "title": {
+      "es": "Melodía en Sol mayor"
+    },
+    "file": "melodia-sol-mayor.musicxml"
   }
 ]
