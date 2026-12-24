@@ -3,11 +3,13 @@
 export const es = {
   'instrument.violin': 'Violín',
 
-  'lesson.label': 'Lección',
+  'lesson.choose': 'Elige qué tocar',
   'lesson.level': 'Nivel {level}',
-  'file.label': 'Tu partitura (.musicxml, .xml, .mxl)',
+  'file.label': 'Subir partitura',
+  'file.formats': 'Archivos MusicXML: .musicxml, .xml o .mxl',
+  'dialog.close': 'Cerrar',
   'library.title': 'Mi biblioteca',
-  'library.remove': 'Quitar de la biblioteca',
+  'library.remove': 'Quitar «{name}» de la biblioteca',
   'library.confirm': '¿Quitar «{name}» de tu biblioteca? El archivo original no se borra.',
   'library.notSaved':
     'El navegador no ha podido guardar la partitura. Puedes estudiarla ahora, pero no seguirá aquí la próxima vez.',
@@ -37,6 +39,7 @@ export const es = {
 
   'progress.position': 'Nota {current} de {total}',
   'progress.errors': 'Errores: {count}',
+  'progress.label': 'Avance de la lección',
   'progress.finished': 'Has terminado: {hits} de {total} notas reconocidas.',
   'progress.empty': 'Elige una lección o sube una partitura.',
 
@@ -56,6 +59,9 @@ export const es = {
   'fingerboard.note': 'Digitación sugerida. La app no comprueba la cuerda ni el dedo.',
 
   'settings.title': 'Ajustes',
+  'settings.display': 'En pantalla',
+  'settings.practice': 'Práctica',
+  'settings.tuning': 'Afinación',
   'settings.names': 'Nombres de las notas',
   'names.solfege': 'Do-Re-Mi',
   'names.letters': 'C-D-E',
@@ -63,8 +69,8 @@ export const es = {
   'settings.a4': 'La4 (Hz)',
   'settings.tolerance': 'Tolerancia (± cents)',
   'settings.stable': 'Nota estable mínima (ms)',
-  'settings.sustain': 'Sostener cada nota su duración, afinada y sin oscilar',
-  'settings.fingerboard': 'Mostrar el diapasón con la cuerda y el dedo',
+  'settings.sustain': 'Sostener cada nota toda su duración',
+  'settings.fingerboard': 'Mostrar cuerda y dedo',
   'settings.tempo': 'Tempo (negras por minuto)',
 
   'diagnostics.title': 'Diagnóstico',
@@ -80,8 +86,8 @@ export const es = {
   'record.recording': 'Grabando… {seconds} s',
   'record.ready': 'Grabación lista: {seconds} s.',
   'record.full': 'La grabación ha llegado al máximo de {seconds} s.',
-  'record.wav': 'Descargar audio (WAV)',
-  'record.json': 'Descargar notas esperadas (JSON)',
+  'record.wav': 'Audio (WAV)',
+  'record.json': 'Notas esperadas (JSON)',
 
   'mic.insecure':
     'El navegador solo permite usar el micrófono en páginas seguras (HTTPS) o en localhost.',

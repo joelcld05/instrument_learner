@@ -115,7 +115,11 @@ export function createScoreView(container: HTMLElement) {
       current = index;
       done = doneNotes;
       paint();
-      if (scroll) drawn[index]?.[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (scroll)
+        drawn[index]?.[0]?.scrollIntoView({
+          block: 'center',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
     },
   };
 }

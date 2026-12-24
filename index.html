@@ -2,130 +2,207 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#fbfaf7" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1d24" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <title></title>
   </head>
   <body>
-    <header>
-      <h1 id="app-name"></h1>
-      <p id="instrument"></p>
-    </header>
-    <main>
+    <!-- Iconos dibujados para el proyecto. Se usan con <use href="#i-nombre"> o icon(). -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 4v6h6M4.6 10a8 8 0 1 1-.4 4"/></symbol>
+      <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 5v14l9-7z" fill="currentColor"/><path d="M19 5v14"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 15l4-6"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+      <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+    </svg>
+
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="" width="36" height="36" />
+        <div>
+          <h1 id="app-name"></h1>
+          <p id="instrument"></p>
+        </div>
+      </div>
       <nav class="views" data-i18n-label="view.label">
-        <button id="view-practice" type="button" aria-pressed="true" data-i18n="view.practice"></button>
-        <button id="view-tuner" type="button" aria-pressed="false" data-i18n="view.tuner"></button>
+        <button id="view-practice" type="button" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-music" /></svg><span data-i18n="view.practice"></span>
+        </button>
+        <button id="view-tuner" type="button" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-gauge" /></svg><span data-i18n="view.tuner"></span>
+        </button>
       </nav>
+      <button id="open-settings" type="button" class="round" data-i18n-label="settings.title">
+        <svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>
+      </button>
+    </header>
 
-      <p id="error" class="error" role="alert" hidden></p>
+    <main>
+      <p id="error" class="notice bad" role="alert" hidden></p>
 
-      <section id="tuner-panel" class="tuner-panel" hidden>
-        <fieldset id="tuner-strings" class="controls" data-i18n-label="tuner.strings"></fieldset>
-        <p id="tuner-note" class="tuner-note">—</p>
+      <section id="tuner-panel" class="card tuner-panel" hidden>
+        <p id="tuner-note" class="tuner-note idle">—</p>
+        <p class="tuner-reading">
+          <strong id="tuner-status" class="status"></strong> <span id="tuner-cents"></span>
+        </p>
         <div class="meter" aria-hidden="true">
           <div class="zone"></div>
           <div class="needle" hidden></div>
         </div>
-        <p class="tuner-reading"><span id="tuner-cents"></span> <strong id="tuner-status"></strong></p>
+        <fieldset id="tuner-strings" class="strings" data-i18n-label="tuner.strings"></fieldset>
         <button id="tuner-toggle" type="button" class="primary"></button>
       </section>
 
       <div id="practice-panel">
-      <section class="chooser">
-        <label><span data-i18n="lesson.label"></span><select id="lesson"></select></label>
-        <label>
-          <span data-i18n="file.label"></span>
-          <input id="file" type="file" accept=".musicxml,.xml,.mxl" />
-        </label>
-        <label id="part-field" hidden>
-          <span data-i18n="part.label"></span><select id="part"></select>
-        </label>
-        <button id="remove" type="button" data-i18n="library.remove" hidden></button>
-      </section>
-
-      <ul id="warnings" class="warnings" hidden></ul>
-
-      <section class="practice">
-        <div class="controls">
-          <button id="start" type="button" class="primary" data-i18n="control.start"></button>
-          <button id="pause" type="button" data-i18n="control.pause" disabled></button>
-          <button id="restart" type="button" data-i18n="control.restart"></button>
-          <button id="skip" type="button" data-i18n="control.skip"></button>
+        <div class="chooser">
+          <button id="picker" type="button" class="picker" aria-haspopup="dialog">
+            <span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-music" /></svg></span>
+            <span class="picker-text">
+              <small id="level"></small>
+              <strong id="title"></strong>
+            </span>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+          </button>
+          <label class="button upload" data-i18n-title="file.formats">
+            <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg><span data-i18n="file.label"></span>
+            <input id="file" type="file" accept=".musicxml,.xml,.mxl" />
+          </label>
+          <label id="part-field" class="part" hidden>
+            <span data-i18n="part.label"></span><select id="part"></select>
+          </label>
         </div>
-        <div class="live">
-        <p id="progress" role="status"></p>
-        <p id="hint" class="hint" role="status" hidden></p>
 
-        <div class="practice-row">
-        <div class="tuner">
-          <div class="note">
-            <span class="label" data-i18n="tuner.expected"></span>
-            <strong id="expected">—</strong>
-          </div>
-          <div class="note">
-            <span class="label" data-i18n="tuner.detected"></span>
-            <strong id="detected">—</strong>
-          </div>
-          <div class="reading">
+        <ul id="warnings" class="notice warn" hidden></ul>
+
+        <div class="stage">
+          <div id="score" class="card"></div>
+
+          <section class="card dock" data-i18n-label="view.practice">
+            <div class="lesson-progress">
+              <p id="progress" role="status"></p>
+              <progress id="lesson-bar" max="1" value="0" data-i18n-label="progress.label"></progress>
+            </div>
+            <p id="hint" class="notice warn" role="status" hidden></p>
+
+            <div class="now">
+              <div class="notes">
+                <div class="note">
+                  <span class="label" data-i18n="tuner.expected"></span>
+                  <strong id="expected">—</strong>
+                </div>
+                <div class="note heard">
+                  <span class="label" data-i18n="tuner.detected"></span>
+                  <strong id="detected">—</strong>
+                </div>
+                <p class="reading">
+                  <strong id="status" class="status"></strong> <span id="cents"></span>
+                </p>
+              </div>
+              <figure id="fingerboard" class="fingerboard" hidden>
+                <figcaption>
+                  <strong id="fingerboard-text"></strong>
+                  <small data-i18n="fingerboard.note"></small>
+                </figcaption>
+              </figure>
+            </div>
+
             <div class="meter" aria-hidden="true">
               <div id="zone" class="zone"></div>
               <div id="needle" class="needle" hidden></div>
             </div>
-            <p><span id="cents"></span> <strong id="status"></strong></p>
-          </div>
-          <label class="hold">
-            <span data-i18n="tuner.hold"></span>
-            <progress id="hold" max="1" value="0"></progress>
-          </label>
+            <label class="hold">
+              <span data-i18n="tuner.hold"></span>
+              <progress id="hold" max="1" value="0"></progress>
+            </label>
+
+            <div class="transport">
+              <button id="restart" type="button" class="step">
+                <svg class="icon" aria-hidden="true"><use href="#i-restart" /></svg><span data-i18n="control.restart"></span>
+              </button>
+              <button id="start" type="button" class="primary"></button>
+              <button id="skip" type="button" class="step">
+                <svg class="icon" aria-hidden="true"><use href="#i-skip" /></svg><span data-i18n="control.skip"></span>
+              </button>
+            </div>
+          </section>
         </div>
-        <figure id="fingerboard" class="fingerboard" hidden>
-          <figcaption>
-            <strong id="fingerboard-text"></strong>
-            <small data-i18n="fingerboard.note"></small>
-          </figcaption>
-        </figure>
+
+        <div class="extras">
+          <details class="card">
+            <summary>
+              <svg class="icon" aria-hidden="true"><use href="#i-record" /></svg><span data-i18n="record.title"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </summary>
+            <p data-i18n="record.help"></p>
+            <label class="setting">
+              <span data-i18n="record.option"></span>
+              <input id="record" type="checkbox" class="switch" />
+            </label>
+            <p id="record-status" role="status"></p>
+            <p id="downloads" class="downloads" hidden>
+              <a id="download-wav" class="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg><span data-i18n="record.wav"></span>
+              </a>
+              <a id="download-json" class="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg><span data-i18n="record.json"></span>
+              </a>
+            </p>
+          </details>
+
+          <details class="card">
+            <summary>
+              <svg class="icon" aria-hidden="true"><use href="#i-pulse" /></svg><span data-i18n="diagnostics.title"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </summary>
+            <p id="diagnostics-idle" data-i18n="diagnostics.idle"></p>
+            <dl class="diagnostics">
+              <div><dt data-i18n="diagnostics.frequency"></dt><dd id="frequency">—</dd></div>
+              <div><dt data-i18n="diagnostics.clarity"></dt><dd id="clarity">—</dd></div>
+              <div><dt data-i18n="diagnostics.volume"></dt><dd id="volume">—</dd></div>
+            </dl>
+          </details>
         </div>
-        </div>
-      </section>
-
-      <h2 id="title"></h2>
-      <div id="score"></div>
-
-
-      <details>
-        <summary data-i18n="diagnostics.title"></summary>
-        <p id="diagnostics-idle" data-i18n="diagnostics.idle"></p>
-        <dl class="diagnostics">
-          <dt data-i18n="diagnostics.frequency"></dt>
-          <dd id="frequency">—</dd>
-          <dt data-i18n="diagnostics.clarity"></dt>
-          <dd id="clarity">—</dd>
-          <dt data-i18n="diagnostics.volume"></dt>
-          <dd id="volume">—</dd>
-        </dl>
-      </details>
-
-      <details>
-        <summary data-i18n="record.title"></summary>
-        <p data-i18n="record.help"></p>
-        <label class="check">
-          <input id="record" type="checkbox" /><span data-i18n="record.option"></span>
-        </label>
-        <p id="record-status" role="status"></p>
-        <p id="downloads" class="downloads" hidden>
-          <a id="download-wav" data-i18n="record.wav"></a>
-          <a id="download-json" data-i18n="record.json"></a>
-        </p>
-      </details>
       </div>
+    </main>
 
-      <details>
-        <summary data-i18n="settings.title"></summary>
-        <div class="fields">
-          <label>
+    <footer>
+      <p data-i18n="note.fingering"></p>
+      <p data-i18n="note.privacy"></p>
+    </footer>
+
+    <dialog id="lessons" aria-labelledby="lessons-title">
+      <div class="dialog-head">
+        <h2 id="lessons-title" data-i18n="lesson.choose"></h2>
+        <button type="button" class="round" data-close data-i18n-label="dialog.close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div id="lesson-list" class="dialog-body"></div>
+    </dialog>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <div class="dialog-head">
+        <h2 id="settings-title" data-i18n="settings.title"></h2>
+        <button type="button" class="round" data-close data-i18n-label="dialog.close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="dialog-body">
+        <section>
+          <h3 data-i18n="settings.display"></h3>
+          <label class="setting">
             <span data-i18n="settings.names"></span>
             <select id="names">
               <option value="solfege" data-i18n="names.solfege"></option>
@@ -133,36 +210,40 @@
               <option value="hidden" data-i18n="names.hidden"></option>
             </select>
           </label>
-          <label>
-            <span data-i18n="settings.a4"></span>
-            <input id="a4" type="number" inputmode="numeric" step="1" />
+          <label class="setting">
+            <span data-i18n="settings.fingerboard"></span>
+            <input id="show-fingerboard" type="checkbox" class="switch" />
           </label>
-          <label>
-            <span data-i18n="settings.tolerance"></span>
-            <input id="tolerance" type="number" inputmode="numeric" step="1" />
+        </section>
+        <section>
+          <h3 data-i18n="settings.practice"></h3>
+          <label class="setting">
+            <span data-i18n="settings.sustain"></span>
+            <input id="sustain" type="checkbox" class="switch" />
           </label>
-          <label>
-            <span data-i18n="settings.stable"></span>
-            <input id="stable" type="number" inputmode="numeric" step="10" />
-          </label>
-          <label>
+          <label class="setting">
             <span data-i18n="settings.tempo"></span>
             <input id="tempo" type="number" inputmode="numeric" step="1" />
           </label>
-          <label class="check">
-            <input id="sustain" type="checkbox" /><span data-i18n="settings.sustain"></span>
+          <label class="setting">
+            <span data-i18n="settings.tolerance"></span>
+            <input id="tolerance" type="number" inputmode="numeric" step="1" />
           </label>
-          <label class="check">
-            <input id="show-fingerboard" type="checkbox" checked />
-            <span data-i18n="settings.fingerboard"></span>
+          <label class="setting">
+            <span data-i18n="settings.stable"></span>
+            <input id="stable" type="number" inputmode="numeric" step="10" />
           </label>
-        </div>
-      </details>
-    </main>
-    <footer>
-      <p data-i18n="note.fingering"></p>
-      <p data-i18n="note.privacy"></p>
-    </footer>
+        </section>
+        <section>
+          <h3 data-i18n="settings.tuning"></h3>
+          <label class="setting">
+            <span data-i18n="settings.a4"></span>
+            <input id="a4" type="number" inputmode="numeric" step="1" />
+          </label>
+        </section>
+      </div>
+    </dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

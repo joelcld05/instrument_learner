@@ -6,7 +6,7 @@ para añadir más instrumentos.
 
 - Sin servidor, sin cuentas y sin analítica: el audio y tus archivos no salen de tu dispositivo.
 - Todas las lecciones y partituras son MusicXML.
-- Interfaz en español, preparada para traducirse.
+- Interfaz en español, preparada para traducirse, con tema claro u oscuro según tu sistema.
 
 > **Estado: fase 1 (primera versión), sin publicar.** El reconocimiento solo se ha comprobado con audio
 > sintético (tonos con armónicos, ruido y vibrato). **Todavía no está validado con violines
@@ -100,7 +100,8 @@ compartes una grabación en una incidencia, recuerda que es audio de tu casa: re
 
 ## Cómo está hecho
 
-TypeScript estricto, Vite y Vitest, sin framework de interfaz. La lógica no depende de la interfaz
+TypeScript estricto, Vite y Vitest, sin framework de interfaz. Los iconos son SVG propios definidos en
+`index.html`. La lógica no depende de la interfaz
 y ningún módulo contiene valores propios del violín: todos reciben el perfil del instrumento activo.
 
 | Carpeta           | Qué hace                                                                                                |

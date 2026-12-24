@@ -3,7 +3,13 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
-  "linter": { "rules": { "preset": "recommended" } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      // Avisa al comparar selectores de componentes distintos (.brand p y details p).
+      "style": { "noDescendingSpecificity": "off" }
+    }
+  },
   "overrides": [
     {
       // Los textos de index.html los pone la app al arrancar (data-i18n), para que estén en un

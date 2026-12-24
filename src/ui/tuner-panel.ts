@@ -15,6 +15,7 @@ import {
   type TunerState,
   tunerProfile,
 } from '../tuner/string-tuner.ts';
+import { icon, STATUS_ICONS, setLabel } from './icon.ts';
 
 /** Sin sonido durante este tiempo se olvida lo anterior: lo siguiente es otra pulsación. */
 const NEW_SOUND_MS = 300;
@@ -68,10 +69,15 @@ export function createTunerPanel(root: HTMLElement, options: Options) {
       ...choices.map((string) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent =
-          string === null
-            ? t('tuner.auto')
-            : `${nameOf(string)} · ${midiToFreq(string, options.a4()).toFixed(1)} Hz`;
+        if (string === null) {
+          button.append(icon('mic'), t('tuner.auto'));
+        } else {
+          const name = document.createElement('strong');
+          name.textContent = nameOf(string);
+          const hertz = document.createElement('small');
+          hertz.textContent = `${midiToFreq(string, options.a4()).toFixed(1)} Hz`;
+          button.append(name, hertz);
+        }
         button.setAttribute('aria-pressed', String(string === chosen));
         button.addEventListener('click', () => {
           chosen = string;
@@ -88,13 +94,14 @@ export function createTunerPanel(root: HTMLElement, options: Options) {
   }
 
   function render(): void {
-    el.toggle.textContent = t(wanted ? 'tuner.stop' : 'tuner.start');
+    setLabel(el.toggle, wanted ? 'pause' : 'mic', t(wanted ? 'tuner.stop' : 'tuner.start'));
     const target = state?.target ?? chosen;
     el.note.textContent = target === null ? '—' : nameOf(target);
+    el.note.classList.toggle('idle', target === null);
     el.needle.hidden = !state;
     if (!state) {
       el.cents.textContent = '';
-      el.status.textContent = mic ? t('tuner.play') : '';
+      setLabel(el.status, 'music', mic ? t('tuner.play') : '');
       delete el.status.dataset.status;
       return;
     }
@@ -102,7 +109,7 @@ export function createTunerPanel(root: HTMLElement, options: Options) {
     el.cents.textContent = t('tuner.cents', {
       cents: `${cents > 0 ? '+' : cents < 0 ? '−' : ''}${Math.abs(cents)}`,
     });
-    el.status.textContent = t(`tunerStatus.${state.status}`);
+    setLabel(el.status, STATUS_ICONS[state.status], t(`tunerStatus.${state.status}`));
     el.status.dataset.status = state.status;
     el.needle.style.left = `${50 + Math.max(-50, Math.min(50, state.cents))}%`;
   }

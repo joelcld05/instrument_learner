@@ -26,10 +26,11 @@ import {
 import { addScore, listScores, removeScore, type StoredScore } from '../storage/library.ts';
 import { LIMITS, loadSettings, saveSetting } from '../storage/settings.ts';
 import { createFingerboard, drawFingerboard } from './fingerboard.ts';
+import { icon, STATUS_ICONS, setLabel } from './icon.ts';
 import { createScoreView } from './score-view.ts';
 import { createTunerPanel } from './tuner-panel.ts';
 
-/** Prefijo de las partituras propias en el selector; detrás va su id en la biblioteca. */
+/** Prefijo de las partituras propias en la lista; detrás va su id en la biblioteca. */
 const OWN_SCORE = 'own:';
 const NO_SOUND_MS = 6000;
 
@@ -61,6 +62,8 @@ export function startApp(): void {
 
   let xml = '';
   let library: StoredScore[] = [];
+  /** Lección o partitura abierta: id de la lección, o OWN_SCORE + id de la biblioteca. */
+  let current = lessonsFor(base.id)[0]?.id ?? '';
   let score: Score | null = null;
   let part: ScorePart | null = null;
   let matcher: Matcher | null = null;
@@ -80,9 +83,14 @@ export function startApp(): void {
 
   const view = createScoreView(byId('score'));
   const el = {
-    lesson: byId<HTMLSelectElement>('lesson'),
+    lessons: byId<HTMLDialogElement>('lessons'),
+    lessonList: byId('lesson-list'),
+    picker: byId<HTMLButtonElement>('picker'),
+    level: byId('level'),
+    settings: byId<HTMLDialogElement>('settings'),
+    openSettings: byId<HTMLButtonElement>('open-settings'),
+    lessonBar: byId<HTMLProgressElement>('lesson-bar'),
     file: byId<HTMLInputElement>('file'),
-    remove: byId<HTMLButtonElement>('remove'),
     viewPractice: byId<HTMLButtonElement>('view-practice'),
     viewTuner: byId<HTMLButtonElement>('view-tuner'),
     practicePanel: byId('practice-panel'),
@@ -92,7 +100,6 @@ export function startApp(): void {
     error: byId('error'),
     warnings: byId('warnings'),
     start: byId<HTMLButtonElement>('start'),
-    pause: byId<HTMLButtonElement>('pause'),
     restart: byId<HTMLButtonElement>('restart'),
     skip: byId<HTMLButtonElement>('skip'),
     progress: byId('progress'),
@@ -144,12 +151,17 @@ export function startApp(): void {
   for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-label]')) {
     node.setAttribute('aria-label', t(node.dataset.i18nLabel as MessageKey));
   }
+  for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-title]')) {
+    node.title = t(node.dataset.i18nTitle as MessageKey);
+  }
 
   function renderProgress(scroll = false): void {
     const running = mic !== null;
-    el.start.disabled = running || opening || !part;
-    el.start.textContent = t(index() > 0 && !finished() ? 'control.resume' : 'control.start');
-    el.pause.disabled = !running;
+    el.start.disabled = opening || !part;
+    const resume = index() > 0 && !finished();
+    if (running) setLabel(el.start, 'pause', t('control.pause'));
+    else setLabel(el.start, 'play', t(resume ? 'control.resume' : 'control.start'));
+    el.lessonBar.value = total() ? index() / total() : 0;
     el.restart.disabled = !part;
     el.skip.disabled = !part || finished();
     if (!part) {
@@ -200,7 +212,7 @@ export function startApp(): void {
     if (pitch === null) {
       el.detected.textContent = '—';
       el.cents.textContent = '';
-      el.status.textContent = '';
+      setLabel(el.status, '', '');
       return;
     }
     // Mientras se sostiene una nota ya acertada, la afinación se mide contra ella y no contra la
@@ -219,7 +231,7 @@ export function startApp(): void {
     el.cents.textContent = t('tuner.cents', {
       cents: `${cents > 0 ? '+' : cents < 0 ? '−' : ''}${Math.abs(cents)}`,
     });
-    el.status.textContent = t(`tuning.${result.status}`);
+    setLabel(el.status, STATUS_ICONS[result.status], t(`tuning.${result.status}`));
     el.status.dataset.status = result.status;
     el.needle.style.left = `${50 + Math.max(-50, Math.min(50, result.cents))}%`;
   }
@@ -301,17 +313,21 @@ export function startApp(): void {
     renderProgress();
   }
 
-  const selectedOwn = () => library.find((own) => OWN_SCORE + own.id === el.lesson.value);
-
-  async function openLesson(): Promise<void> {
-    const own = selectedOwn();
-    el.remove.hidden = !own;
+  async function openLesson(id: string): Promise<void> {
+    current = id;
+    renderLessons();
+    const own = library.find((other) => OWN_SCORE + other.id === id);
     try {
-      if (own) return await openScore(own.xml, '');
-      const lesson = lessonsFor(profile.id).find((l) => l.id === el.lesson.value);
+      if (own) {
+        el.level.textContent = t('library.title');
+        return await openScore(own.xml, '');
+      }
+      const lesson = lessonsFor(profile.id).find((l) => l.id === id);
       if (!lesson) return;
       const text = await loadLesson(profile.id, lesson);
-      if (el.lesson.value === lesson.id) await openScore(text, localized(lesson.title));
+      if (current !== id) return; // se ha elegido otra mientras cargaba
+      el.level.textContent = t('lesson.level', { level: lesson.level });
+      await openScore(text, localized(lesson.title));
     } catch (error) {
       showError(error);
     }
@@ -334,7 +350,9 @@ export function startApp(): void {
         setText(el.error, t('library.notSaved'));
       }
       if (!library.some((own) => own.id === id)) library.push({ id, name: file.name, xml: text });
-      renderLessons(OWN_SCORE + id);
+      current = OWN_SCORE + id;
+      el.level.textContent = t('library.title');
+      renderLessons();
     } catch (error) {
       showError(error);
     } finally {
@@ -342,46 +360,72 @@ export function startApp(): void {
     }
   }
 
-  async function removeOwn(): Promise<void> {
-    const own = selectedOwn();
-    if (!own || !confirm(t('library.confirm', { name: own.name }))) return;
+  async function removeOwn(own: StoredScore): Promise<void> {
+    if (!confirm(t('library.confirm', { name: own.name }))) return;
     try {
       if (own.id > 0) await removeScore(own.id);
     } catch (error) {
       console.error(error);
+      el.lessons.close();
       setText(el.error, t('library.error'));
       return;
     }
     library = library.filter((other) => other !== own);
-    renderLessons();
-    await openLesson();
+    if (current === OWN_SCORE + own.id) await openLesson(lessonsFor(profile.id)[0].id);
+    else renderLessons();
   }
 
-  /** Selector: las lecciones por nivel y, al final, la biblioteca del usuario. */
-  function renderLessons(selected = ''): void {
-    const group = (label: string, options: HTMLOptionElement[]) => {
-      const node = document.createElement('optgroup');
-      node.label = label;
-      node.append(...options);
-      return node;
+  /** Lista para elegir: las lecciones por nivel y, al final, la biblioteca del usuario. */
+  function renderLessons(): void {
+    const item = (id: string, title: string, own?: StoredScore) => {
+      const row = document.createElement('li');
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'lesson';
+      open.dataset.id = id;
+      if (id === current) open.setAttribute('aria-current', 'true');
+      const label = document.createElement('span');
+      label.textContent = title;
+      open.append(icon(id === current ? 'check' : 'music'), label);
+      open.addEventListener('click', () => {
+        el.lessons.close();
+        void openLesson(id);
+      });
+      row.append(open);
+      if (own) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'round';
+        remove.setAttribute('aria-label', t('library.remove', { name: own.name }));
+        remove.append(icon('trash'));
+        remove.addEventListener('click', () => void removeOwn(own));
+        row.append(remove);
+      }
+      return row;
+    };
+    const group = (title: string, rows: HTMLElement[]) => {
+      const section = document.createElement('section');
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      const list = document.createElement('ul');
+      list.append(...rows);
+      section.append(heading, list);
+      return section;
     };
     const lessons = lessonsFor(profile.id);
-    const levels = new Set(lessons.map((lesson) => lesson.level));
-    const groups = [...levels].map((level) =>
+    const groups = [...new Set(lessons.map((lesson) => lesson.level))].map((level) =>
       group(
         t('lesson.level', { level }),
         lessons
           .filter((lesson) => lesson.level === level)
-          .map((lesson) => new Option(localized(lesson.title), lesson.id)),
+          .map((lesson) => item(lesson.id, localized(lesson.title))),
       ),
     );
     if (library.length) {
-      const own = library.map(({ id, name }) => new Option(name, OWN_SCORE + id));
-      groups.push(group(t('library.title'), own));
+      const rows = library.map((own) => item(OWN_SCORE + own.id, own.name, own));
+      groups.push(group(t('library.title'), rows));
     }
-    el.lesson.replaceChildren(...groups);
-    if (selected) el.lesson.value = selected;
-    el.remove.hidden = !selectedOwn();
+    el.lessonList.replaceChildren(...groups);
   }
 
   // ---------- Práctica ----------
@@ -592,27 +636,32 @@ export function startApp(): void {
     tunerPanel.refresh();
   });
 
-  el.start.addEventListener('click', () => void start());
-  el.pause.addEventListener('click', stop);
+  el.start.addEventListener('click', () => (mic ? stop() : void start()));
   el.restart.addEventListener('click', restart);
   el.skip.addEventListener('click', skip);
-  el.remove.addEventListener('click', () => void removeOwn());
-  el.lesson.addEventListener('change', () => void openLesson());
+  el.picker.addEventListener('click', () => el.lessons.showModal());
+  el.openSettings.addEventListener('click', () => el.settings.showModal());
+  for (const dialog of [el.lessons, el.settings]) {
+    // Se cierra con su botón, con Escape (nativo) o tocando fuera.
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if (target === dialog || target.closest('[data-close]')) dialog.close();
+    });
+  }
   el.file.addEventListener('change', () => void openFile());
   el.part.addEventListener('change', () => void openPart(Number(el.part.value)));
   el.record.addEventListener('change', () => {
     if (!el.record.checked) offerDownloads();
   });
 
-  renderLessons();
   renderProgress();
-  void openLesson();
+  void openLesson(current);
   // La biblioteca llega después: si el navegador bloquea IndexedDB, las lecciones funcionan igual.
   listScores()
     .then((scores) => {
       const added = library.filter((own) => !scores.some((other) => other.id === own.id));
       library = [...scores, ...added];
-      renderLessons(el.lesson.value);
+      renderLessons();
     })
     .catch(console.error);
 }
