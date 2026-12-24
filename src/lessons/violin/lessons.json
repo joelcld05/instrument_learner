@@ -1,0 +1,14 @@
+[
+  {
+    "id": "cuerdas-al-aire",
+    "level": 1,
+    "title": { "es": "Cuerdas al aire: Sol, Re, La y Mi" },
+    "file": "cuerdas-al-aire.musicxml"
+  },
+  {
+    "id": "escala-re-mayor",
+    "level": 2,
+    "title": { "es": "Escala de Re mayor en una octava" },
+    "file": "escala-re-mayor.musicxml"
+  }
+]
