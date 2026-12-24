@@ -246,6 +246,15 @@ describe('controles', () => {
     expect(matcher.pitch).toBeNull();
   });
 
+  it('indica qué nota acertada sigue sonando', () => {
+    const matcher = createMatcher([62, 64], violin.detection);
+    for (const f of frames([{ midi: 62, ms: 300 }])) matcher.push(f);
+    expect(matcher.index).toBe(1);
+    expect(matcher.held).toBe(0);
+    for (const f of frames([{ midi: 64, ms: 60 }])) matcher.push({ ...f, t: f.t + 300 });
+    expect(matcher.held).toBeNull();
+  });
+
   it('expone la altura suavizada de la nota en curso', () => {
     const matcher = createMatcher([62], violin.detection);
     for (const f of frames([{ midi: 64.2, ms: 100 }])) matcher.push(f);

@@ -25,6 +25,8 @@ interface Segment {
   recent: { t: number; midi: number }[];
   /** Ya completó una nota: no puede completar otra ni contar como error. */
   consumed: boolean;
+  /** Qué nota esperada completó. */
+  hitIndex: number | null;
   /** Altura de referencia una vez consumido, para notar que la nota cambia aunque sea deslizando. */
   anchor: number;
   missed: boolean;
@@ -47,6 +49,7 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
     start: t,
     recent: [{ t, midi }],
     consumed: false,
+    hitIndex: null,
     anchor: midi,
     missed: false,
     peakDb: db,
@@ -101,6 +104,7 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
     if (Math.abs(cents) <= params.toleranceCents) {
       if (held < params.stableMs) return [];
       segment.consumed = true;
+      segment.hitIndex = index;
       segment.anchor = mean(segment);
       segment.peakDb = db; // el nuevo ataque se mide desde aquí
       const events: MatchEvent[] = [{ type: 'hit', index, t, cents }];
@@ -124,6 +128,11 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
     /** Altura suavizada de la nota que suena ahora, o null. */
     get pitch(): number | null {
       return segment ? mean(segment) : null;
+    },
+    /** Índice de la nota ya acertada que sigue sonando, o null. Sirve para no mostrarla como
+     *  «otra nota» mientras el alumno la sostiene. */
+    get held(): number | null {
+      return segment?.hitIndex ?? null;
     },
     /** Salta la nota actual sin darla por buena. */
     skip(): void {
