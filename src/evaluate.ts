@@ -18,9 +18,11 @@ export function evaluateSamples(
   expectedSoundingMidi: readonly number[],
   profile: InstrumentProfile,
   a4 = A4_DEFAULT,
+  /** Tiempo que hay que sostener cada nota, si el perfil lo exige. Ver `createMatcher`. */
+  noteHoldMs?: (index: number) => number,
 ): Evaluation {
   const detector = createDetector(sampleRate, profile);
-  const matcher = createMatcher(expectedSoundingMidi, profile.detection);
+  const matcher = createMatcher(expectedSoundingMidi, profile.detection, noteHoldMs);
   const hitAt: (number | null)[] = expectedSoundingMidi.map(() => null);
   let misses = 0;
   detector.push(samples, (r) => {

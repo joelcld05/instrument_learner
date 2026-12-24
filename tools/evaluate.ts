@@ -5,12 +5,15 @@ import { readFileSync } from 'node:fs';
 import { decodeWav } from '../src/audio/wav.ts';
 import { evaluateSamples } from '../src/evaluate.ts';
 import { getInstrument } from '../src/instruments/index.ts';
+import { holdMs } from '../src/matcher/matcher.ts';
 
 interface TestFile {
   instrument: string;
   a4?: number;
-  detection?: Record<string, number>;
-  expected: { name: string; soundingMidi: number; recognizedLive?: boolean }[];
+  /** Negras por minuto con las que se calcula cuánto hay que sostener cada nota. */
+  tempo?: number;
+  detection?: Record<string, number | boolean>;
+  expected: { name: string; soundingMidi: number; quarters?: number; recognizedLive?: boolean }[];
 }
 
 const [wavPath, jsonPath] = process.argv.slice(2);
@@ -33,6 +36,7 @@ const result = evaluateSamples(
   test.expected.map((note) => note.soundingMidi),
   profile,
   test.a4,
+  (i) => (test.tempo ? holdMs(test.expected[i].quarters ?? 0, test.tempo, profile.detection) : 0),
 );
 
 const seconds = (samples.length / sampleRate).toFixed(1);

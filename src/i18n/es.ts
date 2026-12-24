@@ -24,6 +24,7 @@ export const es = {
   'tuner.expected': 'Toca',
   'tuner.detected': 'Suena',
   'tuner.cents': '{cents} cents',
+  'tuner.hold': 'Sostén la nota',
   'tuning.inTune': 'Afinada',
   'tuning.high': 'Alta',
   'tuning.low': 'Baja',
@@ -37,7 +38,9 @@ export const es = {
   'names.hidden': 'Ocultos',
   'settings.a4': 'La4 (Hz)',
   'settings.tolerance': 'Tolerancia (± cents)',
-  'settings.stable': 'Nota estable (ms)',
+  'settings.stable': 'Nota estable mínima (ms)',
+  'settings.sustain': 'Sostener cada nota su duración, afinada y sin oscilar',
+  'settings.tempo': 'Tempo (negras por minuto)',
 
   'diagnostics.title': 'Diagnóstico',
   'diagnostics.frequency': 'Frecuencia',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeBass } from '../../tests/fixtures/fake-instrument.ts';
 import { violin } from '../instruments/violin.ts';
-import { createMatcher, type Frame, type MatchEvent } from './matcher.ts';
+import { createMatcher, type Frame, holdMs, type MatchEvent } from './matcher.ts';
 
 interface Part {
   /** Altura que suena (MIDI con decimales), función del tiempo, o null para silencio. */
@@ -23,8 +23,13 @@ function frames(parts: Part[]): Frame[] {
   return out;
 }
 
-function run(expected: number[], parts: Part[], params = violin.detection) {
-  const matcher = createMatcher(expected, params);
+function run(
+  expected: number[],
+  parts: Part[],
+  params = violin.detection,
+  noteHoldMs?: (index: number) => number,
+) {
+  const matcher = createMatcher(expected, params, noteHoldMs);
   const events: MatchEvent[] = frames(parts).flatMap((f) => matcher.push(f));
   return {
     hits: events.filter((e) => e.type === 'hit').map((e) => e.index),
@@ -66,9 +71,9 @@ describe('acierto', () => {
     expect(run([62], [{ midi: 61.6, ms: 300 }]).hits).toEqual([]);
   });
 
-  it('suaviza el vibrato aunque sus picos salgan de la tolerancia', () => {
+  it('sin el modo sostenido, suaviza el vibrato aunque sus picos salgan de la tolerancia', () => {
     const vibrato = (ms: number) => 62 + 0.45 * Math.sin((2 * Math.PI * 6 * ms) / 1000);
-    const r = run([62], [{ midi: vibrato, ms: 600 }]);
+    const r = run([62], [{ midi: vibrato, ms: 600 }], { ...violin.detection, sustain: false });
     expect(r.hits).toEqual([0]);
     expect(r.misses).toBe(0);
   });
@@ -87,6 +92,97 @@ describe('acierto', () => {
       ],
     );
     expect(r.hits).toEqual([0]);
+  });
+});
+
+describe('nota sostenida', () => {
+  const second = () => 1000; // cada nota debe sostenerse un segundo
+  const vibrato = (cents: number) => (ms: number) =>
+    62 + (cents / 100) * Math.sin((2 * Math.PI * 6 * ms) / 1000);
+
+  it('calcula el tiempo a partir de la duración escrita y el tempo', () => {
+    expect(holdMs(1, 60, violin.detection)).toBeCloseTo(800, 6); // negra a 60: 1 s × 0,8
+    expect(holdMs(4, 60, violin.detection)).toBeCloseTo(3200, 6); // redonda
+    expect(holdMs(1, 120, violin.detection)).toBeCloseTo(400, 6);
+  });
+
+  it('no basta con tocar la nota: hay que sostenerla todo su tiempo', () => {
+    expect(run([62], [{ midi: 62, ms: 900 }], violin.detection, second).hits).toEqual([]);
+    expect(run([62], [{ midi: 62, ms: 1100 }], violin.detection, second).hits).toEqual([0]);
+  });
+
+  it('cada nota tiene su propio tiempo', () => {
+    const r = run(
+      [62, 64],
+      [
+        { midi: 62, ms: 400 },
+        { midi: 64, ms: 400 },
+      ],
+      violin.detection,
+      (index) => (index === 0 ? 300 : 600),
+    );
+    expect(r.hits).toEqual([0]);
+  });
+
+  it('si la nota se desafina a mitad, el tiempo vuelve a empezar', () => {
+    const wobble = [
+      { midi: 62, ms: 600 },
+      { midi: 62.5, ms: 100 },
+      { midi: 62, ms: 600 },
+    ];
+    expect(run([62], wobble, violin.detection, second).hits).toEqual([]);
+    const recovered = [...wobble, { midi: 62, ms: 500 }];
+    expect(run([62], recovered, violin.detection, second).hits).toEqual([0]);
+  });
+
+  it('una nota que oscila fuera de la tolerancia no cuenta', () => {
+    const r = run([62], [{ midi: vibrato(45), ms: 4000 }], violin.detection, second);
+    expect(r.hits).toEqual([]);
+  });
+
+  it('una oscilación pequeña, dentro de la tolerancia, sí cuenta', () => {
+    const r = run([62], [{ midi: vibrato(20), ms: 1200 }], violin.detection, second);
+    expect(r.hits).toEqual([0]);
+  });
+
+  it('un silencio a mitad obliga a empezar de nuevo', () => {
+    const broken = [
+      { midi: 62, ms: 600 },
+      { midi: null, ms: 80 },
+      { midi: 62, ms: 600 },
+    ];
+    expect(run([62], broken, violin.detection, second).hits).toEqual([]);
+  });
+
+  it('un fallo suelto del detector no interrumpe la nota', () => {
+    const glitches = [
+      { midi: 62, ms: 400 },
+      { midi: 62.6, ms: 10 }, // una lectura desafinada
+      { midi: 62, ms: 300 },
+      { midi: 74, ms: 20 }, // un salto de octava
+      { midi: 62, ms: 300 },
+      { midi: null, ms: 20 }, // un hueco más corto que el mínimo
+      { midi: 62, ms: 200 },
+    ];
+    expect(run([62], glitches, violin.detection, second).hits).toEqual([0]);
+  });
+
+  it('indica cuánto se lleva sostenido', () => {
+    const matcher = createMatcher([62], violin.detection, second);
+    expect(matcher.progress).toBe(0);
+    for (const f of frames([{ midi: 62, ms: 510 }])) matcher.push(f);
+    expect(matcher.progress).toBeCloseTo(0.5, 2);
+    for (const f of frames([{ midi: 62.6, ms: 50 }])) matcher.push({ ...f, t: f.t + 510 });
+    expect(matcher.progress).toBe(0);
+  });
+
+  it('con el modo desactivado basta el tiempo mínimo', () => {
+    const relaxed = { ...violin.detection, sustain: false };
+    expect(run([62], [{ midi: 62, ms: 200 }], relaxed, second).hits).toEqual([0]);
+  });
+
+  it('el tiempo mínimo de nota estable se respeta siempre', () => {
+    expect(run([62], [{ midi: 62, ms: 100 }], violin.detection, () => 10).hits).toEqual([]);
   });
 });
 

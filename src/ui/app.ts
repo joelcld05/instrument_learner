@@ -15,7 +15,7 @@ import {
 import { localized, type MessageKey, t } from '../i18n/index.ts';
 import { instruments } from '../instruments/index.ts';
 import { lessonsFor, loadLesson } from '../lessons/index.ts';
-import { createMatcher, type Matcher } from '../matcher/matcher.ts';
+import { createMatcher, holdMs, type Matcher } from '../matcher/matcher.ts';
 import { readScoreFile } from '../score/load-file.ts';
 import {
   extractPart,
@@ -46,6 +46,8 @@ export function startApp(): void {
   const profile = { ...base, detection };
   let naming: NoteNaming = 'solfege';
   let a4 = A4_DEFAULT;
+  /** Negras por minuto: con la duración escrita da el tiempo que hay que sostener cada nota. */
+  let tempo = 60;
 
   let xml = '';
   let ownXml = '';
@@ -86,6 +88,9 @@ export function startApp(): void {
     needle: byId('needle'),
     cents: byId('cents'),
     status: byId('status'),
+    hold: byId<HTMLProgressElement>('hold'),
+    tempo: byId<HTMLInputElement>('tempo'),
+    sustain: byId<HTMLInputElement>('sustain'),
     title: byId('title'),
     names: byId<HTMLSelectElement>('names'),
     a4: byId<HTMLInputElement>('a4'),
@@ -142,6 +147,7 @@ export function startApp(): void {
     el.zone.style.left = `${50 - tolerance}%`;
     el.zone.style.width = `${2 * tolerance}%`;
     const pitch = mic ? (matcher?.pitch ?? null) : null;
+    el.hold.value = mic ? (matcher?.progress ?? 0) : 0;
     el.needle.hidden = pitch === null;
     if (pitch === null) {
       el.detected.textContent = '—';
@@ -219,9 +225,11 @@ export function startApp(): void {
     if (!score) return;
     stop();
     part = score.parts[partIndex];
+    const notes = part.notes;
     matcher = createMatcher(
-      part.notes.map((note) => note.soundingMidi),
+      notes.map((note) => note.soundingMidi),
       detection,
+      (i) => holdMs(notes[i].quarters, tempo, detection),
     );
     done = new Set();
     errors = 0;
@@ -374,12 +382,14 @@ export function startApp(): void {
       name: noteName(note, 'solfege'),
       writtenMidi: note.writtenMidi,
       soundingMidi: note.soundingMidi,
+      quarters: note.quarters,
       recognizedLive: done.has(recordedFrom + i),
     }));
     const data = {
       format: 1,
       instrument: profile.id,
       a4,
+      tempo,
       sampleRate: recordedRate,
       title: el.title.textContent,
       detection,
@@ -430,6 +440,13 @@ export function startApp(): void {
   });
   numberSetting(el.stable, detection.stableMs, (value) => {
     detection.stableMs = value;
+  });
+  numberSetting(el.tempo, tempo, (value) => {
+    tempo = value;
+  });
+  el.sustain.checked = detection.sustain;
+  el.sustain.addEventListener('change', () => {
+    detection.sustain = el.sustain.checked;
   });
   el.names.addEventListener('change', () => {
     naming = el.names.value as NoteNaming;

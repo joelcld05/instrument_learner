@@ -14,6 +14,8 @@ export const fakeBass: InstrumentProfile = {
   detection: {
     toleranceCents: 25,
     stableMs: 200,
+    sustain: false,
+    holdFraction: 0.7,
     clarityMin: 0.85,
     minDb: -50,
     windowMs: 90,

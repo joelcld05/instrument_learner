@@ -18,9 +18,18 @@ const SAME_NOTE = 0.7;
  *  Con menos se descartan como fallo del detector (p. ej. un salto de octava suelto). */
 const CHANGE_FRAMES = 3;
 
+/** Tiempo que hay que sostener una nota de `quarters` negras a `tempo` negras por minuto. */
+export function holdMs(quarters: number, tempo: number, params: DetectionParams): number {
+  return ((quarters * 60_000) / tempo) * params.holdFraction;
+}
+
 /** Un tramo de sonido continuo en la misma nota. */
 interface Segment {
   start: number;
+  /** Desde cuándo está afinada sin interrupción, o null si ahora no lo está. */
+  steadySince: number | null;
+  /** Cuánto lleva sostenida la nota esperada (ms). */
+  held: number;
   /** Lecturas de los últimos `stableMs`: su media suaviza el vibrato. */
   recent: { t: number; midi: number }[];
   /** Ya completó una nota: no puede completar otra ni contar como error. */
@@ -38,8 +47,15 @@ interface Segment {
  * Máquina de estados del modo nota a nota. Compara alturas que suenan; no sabe nada del
  * instrumento salvo los parámetros que recibe. `params` se lee en cada lectura, así que puede
  * cambiarse sobre la marcha.
+ *
+ * `noteHoldMs` da el tiempo que hay que sostener cada nota (su duración escrita al tempo elegido).
+ * Solo se usa si `params.sustain` está activo; el mínimo es siempre `params.stableMs`.
  */
-export function createMatcher(expectedMidi: readonly number[], params: DetectionParams) {
+export function createMatcher(
+  expectedMidi: readonly number[],
+  params: DetectionParams,
+  noteHoldMs?: (index: number) => number,
+) {
   let index = 0;
   let segment: Segment | null = null;
   let outliers: Frame[] = [];
@@ -47,6 +63,8 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
 
   const begin = (t: number, midi: number, db: number): Segment => ({
     start: t,
+    steadySince: null,
+    held: 0,
     recent: [{ t, midi }],
     consumed: false,
     hitIndex: null,
@@ -57,6 +75,18 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
   });
 
   const mean = (s: Segment) => s.recent.reduce((sum, r) => sum + r.midi, 0) / s.recent.length;
+
+  /** Mediana de las tres últimas lecturas: quita un fallo suelto del detector sin promediar
+   *  una oscilación real, que es justo lo que el modo sostenido debe notar. */
+  const latest = (s: Segment) => {
+    const last = s.recent
+      .slice(-3)
+      .map((r) => r.midi)
+      .sort((a, b) => a - b);
+    return last[last.length >> 1];
+  };
+
+  const required = () => Math.max(params.stableMs, params.sustain ? (noteHoldMs?.(index) ?? 0) : 0);
 
   /** ¿Vuelve a subir el volumen tras una caída? Así suena un nuevo ataque de la misma nota. */
   function reattacked(s: Segment, db: number): boolean {
@@ -99,10 +129,14 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
     while (segment.recent[0].t < t - params.stableMs) segment.recent.shift();
 
     if (segment.consumed) return [];
-    const held = t - segment.start;
-    const cents = (mean(segment) - expectedMidi[index]) * 100;
+    // Sostenido: cada lectura debe estar afinada y el tiempo se cuenta sin interrupciones.
+    // Si no: basta la altura media, que suaviza el vibrato.
+    const pitch = params.sustain ? latest(segment) : mean(segment);
+    const cents = (pitch - expectedMidi[index]) * 100;
     if (Math.abs(cents) <= params.toleranceCents) {
-      if (held < params.stableMs) return [];
+      segment.steadySince ??= params.sustain ? t : segment.start;
+      segment.held = t - segment.steadySince;
+      if (segment.held < required()) return [];
       segment.consumed = true;
       segment.hitIndex = index;
       segment.anchor = mean(segment);
@@ -112,8 +146,11 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
       if (index >= expectedMidi.length) events.push({ type: 'finished', t });
       return events;
     }
+    // La nota se ha salido de la afinación: hay que volver a sostenerla desde el principio.
+    segment.steadySince = null;
+    segment.held = 0;
     // Los sonidos breves de transición no llegan a `wrongNoteMs` y no se penalizan.
-    if (!segment.missed && held >= params.wrongNoteMs) {
+    if (!segment.missed && t - segment.start >= params.wrongNoteMs) {
       segment.missed = true;
       return [{ type: 'miss', index, t, playedMidi: mean(segment) }];
     }
@@ -133,6 +170,10 @@ export function createMatcher(expectedMidi: readonly number[], params: Detection
      *  «otra nota» mientras el alumno la sostiene. */
     get held(): number | null {
       return segment?.hitIndex ?? null;
+    },
+    /** Cuánto se ha sostenido ya la nota esperada, de 0 a 1. */
+    get progress(): number {
+      return segment && !segment.consumed ? Math.min(1, segment.held / required()) : 0;
     },
     /** Salta la nota actual sin darla por buena. */
     skip(): void {

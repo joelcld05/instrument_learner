@@ -11,6 +11,8 @@ export const violin: InstrumentProfile = {
   detection: {
     toleranceCents: 35,
     stableMs: 120,
+    sustain: true,
+    holdFraction: 0.8,
     // Los valores siguientes solo se han probado con audio sintético: pendientes de ajustar con violín real.
     clarityMin: 0.85,
     minDb: -50,

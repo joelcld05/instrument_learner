@@ -7,6 +7,7 @@ import { noteName } from '../core/pitch.ts';
 import { evaluateSamples } from '../evaluate.ts';
 import { instruments } from '../instruments/index.ts';
 import { violin } from '../instruments/violin.ts';
+import { holdMs } from '../matcher/matcher.ts';
 import { type ExpectedNote, parseMusicXml } from '../score/musicxml.ts';
 import { lessonsFor, loadLesson } from './index.ts';
 
@@ -61,6 +62,41 @@ describe('lecciones de violín', () => {
       }
     });
   }
+
+  it('con el modo sostenido hay que mantener cada nota su duración escrita', async () => {
+    const tempo = 120;
+    for (const lesson of lessons) {
+      const { notes } = parseMusicXml(await loadLesson('violin', lesson), violin).parts[0];
+      const expected = notes.map((n) => n.soundingMidi);
+      const hold = (i: number) => holdMs(notes[i].quarters, tempo, violin.detection);
+      /** Cada nota suena `fraction` de su duración escrita; el resto es silencio. */
+      const play = (fraction: number) =>
+        synth(
+          notes.flatMap((n) => {
+            const ms = (n.quarters * 60_000) / tempo;
+            return [
+              { midi: n.soundingMidi, ms: ms * fraction },
+              { midi: null, ms: ms * (1 - fraction) + 60 },
+            ];
+          }),
+          { noise: 0.01, vibratoCents: 10 },
+        );
+      const full = evaluateSamples(play(1), 48000, expected, violin, 440, hold);
+      expect(full.percent, lesson.id).toBe(100);
+      expect(full.misses, lesson.id).toBe(0);
+      // Notas cortadas a la mitad: la lección no avanza. (Como mucho cuenta la primera nota, si
+      // más adelante suena la misma altura con una figura más larga.)
+      const half = evaluateSamples(play(0.5), 48000, expected, violin, 440, hold);
+      expect(half.hitAt[1], lesson.id).toBeNull();
+    }
+  });
+
+  it('con el modo sostenido un vibrato amplio no da la nota por buena', async () => {
+    const audio = synth([{ midi: 69, ms: 3000 }], { noise: 0.01, vibratoCents: 60 });
+    expect(evaluateSamples(audio, 48000, [69], violin, 440, () => 1000).percent).toBe(0);
+    const steady = synth([{ midi: 69, ms: 3000 }], { noise: 0.01 });
+    expect(evaluateSamples(steady, 48000, [69], violin, 440, () => 1000).percent).toBe(100);
+  });
 
   it('se completa con el La4 a 442 Hz si la app usa ese diapasón', async () => {
     const { notes } = parseMusicXml(await loadLesson('violin', lessons[1]), violin).parts[0];

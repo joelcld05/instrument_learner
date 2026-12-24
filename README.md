@@ -20,6 +20,9 @@ para añadir más instrumentos.
 - Modo nota a nota: marca la nota actual, la pone en verde con una marca al acertar y avanza.
 - Indicador de nota detectada, cents y texto «alta», «baja» o «afinada».
 - Empezar, pausar, reiniciar y saltar nota.
+- Nota sostenida: cada nota hay que mantenerla afinada y sin oscilar durante su duración escrita, al
+  tempo que elijas (60 negras por minuto por defecto). Una barra muestra cuánto falta. Se puede
+  desactivar en «Ajustes».
 - Nombres Do-Re-Mi, C-D-E u ocultos. La4 ajustable entre 430 y 450 Hz.
 - Panel de diagnóstico (frecuencia, claridad y volumen).
 - Grabación de prueba opcional, descargable como WAV más un JSON con las notas esperadas.
@@ -99,8 +102,12 @@ El nombre de la aplicación es provisional y se define solo en `src/config.ts`.
   `pitchy`) sobre una ventana deslizante y es el mismo código en la app, en las pruebas y en el
   evaluador.
 - Se descartan las lecturas con poca claridad, poco volumen o fuera del registro del instrumento.
-- Una nota cuenta cuando su altura media se mantiene dentro de la tolerancia (±35 cents) durante el
-  tiempo de nota estable (120 ms). La media suaviza el vibrato.
+- Con «Sostener cada nota» activado (por defecto), una nota cuenta cuando todas sus lecturas se
+  mantienen dentro de la tolerancia (±35 cents) durante el 80 % de su duración escrita al tempo
+  elegido. Si se desafina, oscila más de la tolerancia o se corta, el tiempo vuelve a empezar. Un
+  fallo suelto del detector no lo interrumpe.
+- Con esa opción desactivada basta el tiempo de nota estable (120 ms) y se usa la altura media, que
+  suaviza el vibrato.
 - Dos notas iguales seguidas exigen un nuevo ataque: un silencio breve o una caída y subida de
   volumen. Una nota sostenida no completa las dos.
 - Los sonidos breves de transición no cuentan como error, y un salto de octava suelto del detector

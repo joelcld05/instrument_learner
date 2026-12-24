@@ -4,8 +4,16 @@ export type Clef = 'treble' | 'bass' | 'alto' | 'tenor';
 export interface DetectionParams {
   /** Desviación máxima, en cents, para dar una nota por buena. */
   toleranceCents: number;
-  /** Tiempo que la nota debe mantenerse estable para contar. */
+  /** Tiempo mínimo que la nota debe mantenerse estable para contar. */
   stableMs: number;
+  /**
+   * Exigir que la nota se sostenga, afinada y sin oscilar, durante su duración escrita.
+   * Si es false basta con `stableMs` y se promedia la altura, lo que deja pasar el vibrato.
+   */
+  sustain: boolean;
+  /** Parte de la duración escrita que hay que sostener (0–1): el ataque y el cambio de arco
+   *  o de aire se llevan el resto. */
+  holdFraction: number;
   /** Claridad mínima (0–1) de la lectura de altura. */
   clarityMin: number;
   /** Volumen mínimo en dBFS. Por debajo se considera silencio. */

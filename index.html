@@ -53,6 +53,10 @@
             </div>
             <p><span id="cents"></span> <strong id="status"></strong></p>
           </div>
+          <label class="hold">
+            <span data-i18n="tuner.hold"></span>
+            <progress id="hold" max="1" value="0"></progress>
+          </label>
         </div>
       </section>
 
@@ -81,6 +85,13 @@
           <label>
             <span data-i18n="settings.stable"></span>
             <input id="stable" type="number" inputmode="numeric" min="40" max="1000" step="10" />
+          </label>
+          <label>
+            <span data-i18n="settings.tempo"></span>
+            <input id="tempo" type="number" inputmode="numeric" min="20" max="240" step="1" />
+          </label>
+          <label class="check">
+            <input id="sustain" type="checkbox" /><span data-i18n="settings.sustain"></span>
           </label>
         </div>
       </details>

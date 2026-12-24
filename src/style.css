@@ -217,6 +217,19 @@ button:disabled {
   color: var(--bad);
 }
 
+.tuner .hold {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tuner progress {
+  flex: 1;
+  height: 1rem;
+  accent-color: var(--good);
+}
+
 /* Aguja de −50 a +50 cents; la franja marca la tolerancia. */
 .meter {
   position: relative;
