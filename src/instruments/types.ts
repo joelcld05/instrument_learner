@@ -43,6 +43,12 @@ export interface InstrumentProfile {
   transposition: number;
   /** Cuerdas al aire en MIDI que suena, de grave a aguda. */
   strings?: number[];
+  /**
+   * Cómo se pisan las cuerdas en primera posición, para sugerir dónde poner el dedo.
+   * `fingers[n]` es el dedo que pisa `n` semitonos por encima de la cuerda al aire (0 = al aire).
+   * `guides` son los semitonos donde se dibuja una guía, como las cintas de un principiante.
+   */
+  fingerboard?: { fingers: number[]; guides: number[] };
   polyphonic: boolean;
   detection: DetectionParams;
 }
