@@ -80,6 +80,8 @@ describe('notas ligadas', () => {
     const notes = parseMusicXml(xml, violin).parts[0].notes;
     expect(notes.map((n) => noteName(n, 'solfege'))).toEqual(['Re4', 'La4', 'La4']);
     expect(notes[1].refs.map((r) => r.measure)).toEqual([0, 1, 2]);
+    // La duración de las notas ligadas se suma: es lo que hay que sostener.
+    expect(notes.map((n) => n.quarters)).toEqual([2, 6, 2]);
     expect(notes[2].refs).toHaveLength(1);
   });
 
@@ -162,6 +164,23 @@ describe('repeticiones', () => {
       P1: [measure(`${note('D', 4)}<direction><sound dacapo="yes"/></direction>`, first)],
     });
     expect(warnings(xml)).toContain('warning.jumps');
+  });
+});
+
+describe('duración', () => {
+  it('da la duración escrita en negras, con cualquier valor de divisiones', () => {
+    const fine = attributes(TREBLE).replace('<divisions>1<', '<divisions>4<');
+    const xml = score({
+      P1: [
+        measure(
+          note('D', 4, { duration: 16 }) +
+            note('E', 4, { duration: 2 }) +
+            note('F', 4, { duration: 6 }),
+          fine,
+        ),
+      ],
+    });
+    expect(parseMusicXml(xml, violin).parts[0].notes.map((n) => n.quarters)).toEqual([4, 0.5, 1.5]);
   });
 });
 

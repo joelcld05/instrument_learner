@@ -17,6 +17,8 @@ export interface NoteRef {
 export interface ExpectedNote extends Spelling {
   writtenMidi: number;
   soundingMidi: number;
+  /** Duración escrita en negras (las notas ligadas se suman). */
+  quarters: number;
   /** Notas dibujadas que representa: más de una si hay notas ligadas. */
   refs: NoteRef[];
 }
@@ -73,6 +75,7 @@ export function parseXml(xml: string): Document {
 
 interface RawNote extends Spelling {
   midi: number;
+  quarters: number;
   onsetTicks: number;
   tieStart: boolean;
   tieStop: boolean;
@@ -192,9 +195,10 @@ function readPart(partEl: Element, name: string, profile: InstrumentProfile): Sc
         }
         const isChord = Boolean(kid(el, 'chord'));
         const onset = isChord ? lastOnset : position;
+        const duration = num(kid(el, 'duration'));
         if (!isChord) {
           lastOnset = position;
-          position += num(kid(el, 'duration'));
+          position += duration;
         }
         const pitch = kid(el, 'pitch');
         const step = kid(pitch, 'step')?.textContent?.trim() ?? '';
@@ -213,6 +217,7 @@ function readPart(partEl: Element, name: string, profile: InstrumentProfile): Sc
         const note: RawNote = {
           ...spelling,
           midi: spellingToMidi(spelling),
+          quarters: duration / divisions,
           onsetTicks,
           tieStart: ties.includes('start'),
           tieStop: ties.includes('stop'),
@@ -241,6 +246,7 @@ function readPart(partEl: Element, name: string, profile: InstrumentProfile): Sc
       // Ligadura de prolongación (tie): misma altura, una sola nota. Las de expresión (slur) no cuentan.
       if (tieOpen && raw.tieStop && previous?.writtenMidi === raw.midi) {
         previous.refs.push(ref);
+        previous.quarters += raw.quarters;
       } else if (notes.length >= MAX_NOTES) {
         truncated = true;
         break;
@@ -251,6 +257,7 @@ function readPart(partEl: Element, name: string, profile: InstrumentProfile): Sc
           octave: raw.octave,
           writtenMidi: raw.midi,
           soundingMidi: raw.midi + raw.shift,
+          quarters: raw.quarters,
           refs: [ref],
         });
       }
