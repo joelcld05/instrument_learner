@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Atril con una partitura">
+  <rect width="512" height="512" fill="#0b57d0"/>
+  <path d="M256 330v72M196 412h120" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+  <path d="M116 138h280l-22 192H138z" fill="#fff"/>
+  <path d="M146 184h220M150 212h212M153 240h206M156 268h200M160 296h192" stroke="#1c1b1a" stroke-width="5"/>
+  <ellipse cx="240" cy="268" rx="21" ry="15" transform="rotate(-20 240 268)" fill="#1a7f37"/>
+  <path d="M259 262v-92" stroke="#1a7f37" stroke-width="8"/>
+</svg>
