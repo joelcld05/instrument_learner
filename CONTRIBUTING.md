@@ -91,7 +91,8 @@ Las lecciones de un instrumento deben estar revisadas por un profesor antes de p
    campo en el perfil: añádelo ahí en vez de escribir una condición para el instrumento.
 
 Con más de un instrumento registrado habrá que añadir el selector (al empezar y en ajustes) y
-guardar el progreso por instrumento; hoy no existe ninguna de las dos cosas.
+guardar el progreso por instrumento; hoy no existe ninguna de las dos cosas. Los ajustes ya se
+guardan por instrumento.
 
 Un instrumento no se publica hasta tener **grabaciones reales de prueba** y lecciones revisadas por
 un profesor.

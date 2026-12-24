@@ -8,14 +8,19 @@ para añadir más instrumentos.
 - Todas las lecciones y partituras son MusicXML.
 - Interfaz en español, preparada para traducirse.
 
-> **Estado: fase 0 (prueba técnica).** El reconocimiento solo se ha comprobado con audio
+> **Estado: fase 1 (primera versión), sin publicar.** El reconocimiento solo se ha comprobado con audio
 > sintético (tonos con armónicos, ruido y vibrato). **Todavía no está validado con violines
 > reales.** La meta es reconocer el 95 % o más de las notas sueltas; ver
 > [Cómo probar con un violín](#cómo-probar-con-un-violín).
 
 ## Qué hace ahora
 
-- Dos lecciones de violín: cuerdas al aire y escala de Re mayor en una octava.
+- Once lecciones de violín: nivel 1 (cuerdas al aire) y nivel 2 (primera posición, escalas de Re,
+  La y Sol mayor, y una melodía en cada tonalidad).
+- Afinador: detecta la cuerda o la eliges tú, y dice si hay que tensarla o aflojarla.
+- Biblioteca local: las partituras que subes se guardan en el navegador (IndexedDB) hasta que las
+  quites. Los ajustes también se recuerdan, por instrumento.
+- App instalable que funciona sin conexión después de abrirla una vez.
 - Estudiar una partitura propia (`.musicxml`, `.xml` o `.mxl`), eligiendo la parte si hay varias.
 - Modo nota a nota: marca la nota actual, la pone en verde con una marca al acertar y avanza.
 - Indicador de nota detectada, cents y texto «alta», «baja» o «afinada».
@@ -60,6 +65,20 @@ npm run build        # comprobación de tipos y compilación en dist/
 npm run format       # aplica el formato
 ```
 
+### Instalarla y usarla sin conexión
+
+El modo sin conexión solo está en la versión compilada, no en `npm run dev`:
+
+```sh
+npm run build
+npm run preview      # http://localhost:4173
+```
+
+En Chrome o Edge aparece el botón de instalar en la barra de direcciones. Para instalarla en un móvil
+hay que servir la carpeta `dist/` por HTTPS con un certificado válido (el autofirmado de `dev:https`
+no basta); vale cualquier alojamiento estático, también dentro de una subcarpeta. Una versión nueva
+se activa al cerrar todas las pestañas o ventanas de la app y volver a abrirla.
+
 ## Cómo probar con un violín
 
 1. Abre la app, despliega «Grabación de prueba» y marca «Grabar mientras practico».
@@ -95,6 +114,8 @@ y ningún módulo contiene valores propios del violín: todos reciben el perfil 
 | `src/core`        | Conversión entre frecuencia, nota y cents, y nombres de nota.                                           |
 | `src/i18n`        | Textos de la interfaz.                                                                                  |
 | `tools`           | Evaluador de grabaciones.                                                                               |
+| `src/tuner`       | Lógica del afinador.                                                                                    |
+| `src/storage`     | Ajustes y biblioteca guardados en el dispositivo.                                                       |
 
 El nombre de la aplicación es provisional y se define solo en `src/config.ts`.
 
@@ -117,7 +138,7 @@ El nombre de la aplicación es provisional y se define solo en `src/config.ts`.
 - Se compara siempre la nota que suena y se muestra la escrita. Si el MusicXML ya indica la
   transposición (`<transpose>`), se usa esa y no la del perfil.
 
-### Límites conocidos de la fase 0
+### Límites conocidos
 
 - No validado con instrumentos reales. Los parámetros de `src/instruments/violin.ts` son valores de
   partida.
@@ -130,11 +151,16 @@ El nombre de la aplicación es provisional y se define solo en `src/config.ts`.
 - El diapasón propone siempre la digitación más sencilla de primera posición (cuerda al aire antes
   que cuarto dedo) y no lee las digitaciones escritas en el MusicXML. Más arriba de la primera
   posición marca el punto en la cuerda, sin dedo. Las distancias son orientativas.
-- No se guardan ajustes ni progreso. No hay ritmo, metrónomo ni afinador independiente.
+- No se guarda el progreso. No hay ritmo ni metrónomo.
+- La biblioteca vive solo en ese navegador: borrar los datos del sitio la elimina, y algunos
+  navegadores pueden vaciarla si falta espacio o pasas mucho tiempo sin abrir la app. Conserva los
+  archivos originales.
+- Las lecciones no las ha revisado todavía un profesor.
 
 ## Hoja de ruta
 
-1. **Primera versión:** niveles 1 y 2, afinador, biblioteca local, app instalable y uso sin conexión.
+1. **Primera versión (hecha, pendiente de validar con violín real):** niveles 1 y 2, afinador,
+   biblioteca local, app instalable y uso sin conexión.
 2. **Práctica:** ritmo, metrónomo, bucles por compases, velocidad, progreso e importación MIDI.
 3. **Niveles 3 a 5** del recorrido de violín, con estudios de dominio público.
 4. **Avanzado:** dobles cuerdas, importación experimental de `.mscz` y PDF, y editor de lecciones.
