@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title></title>
+  </head>
+  <body>
+    <header>
+      <h1 id="app-name"></h1>
+      <p id="instrument"></p>
+    </header>
+    <main>
+      <section class="chooser">
+        <label><span data-i18n="lesson.label"></span><select id="lesson"></select></label>
+        <label>
+          <span data-i18n="file.label"></span>
+          <input id="file" type="file" accept=".musicxml,.xml,.mxl" />
+        </label>
+        <label id="part-field" hidden>
+          <span data-i18n="part.label"></span><select id="part"></select>
+        </label>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <ul id="warnings" class="warnings" hidden></ul>
+
+      <section class="practice">
+        <div class="controls">
+          <button id="start" type="button" class="primary" data-i18n="control.start"></button>
+          <button id="pause" type="button" data-i18n="control.pause" disabled></button>
+          <button id="restart" type="button" data-i18n="control.restart"></button>
+          <button id="skip" type="button" data-i18n="control.skip"></button>
+        </div>
+        <p id="progress" role="status"></p>
+        <p id="hint" class="hint" role="status" hidden></p>
+
+        <div class="tuner">
+          <div class="note">
+            <span class="label" data-i18n="tuner.expected"></span>
+            <strong id="expected">—</strong>
+          </div>
+          <div class="note">
+            <span class="label" data-i18n="tuner.detected"></span>
+            <strong id="detected">—</strong>
+          </div>
+          <div class="reading">
+            <div class="meter" aria-hidden="true">
+              <div id="zone" class="zone"></div>
+              <div id="needle" class="needle" hidden></div>
+            </div>
+            <p><span id="cents"></span> <strong id="status"></strong></p>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="title"></h2>
+      <div id="score"></div>
+
+      <details>
+        <summary data-i18n="settings.title"></summary>
+        <div class="fields">
+          <label>
+            <span data-i18n="settings.names"></span>
+            <select id="names">
+              <option value="solfege" data-i18n="names.solfege"></option>
+              <option value="letters" data-i18n="names.letters"></option>
+              <option value="hidden" data-i18n="names.hidden"></option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="settings.a4"></span>
+            <input id="a4" type="number" inputmode="numeric" step="1" />
+          </label>
+          <label>
+            <span data-i18n="settings.tolerance"></span>
+            <input id="tolerance" type="number" inputmode="numeric" min="5" max="100" step="1" />
+          </label>
+          <label>
+            <span data-i18n="settings.stable"></span>
+            <input id="stable" type="number" inputmode="numeric" min="40" max="1000" step="10" />
+          </label>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="diagnostics.title"></summary>
+        <p id="diagnostics-idle" data-i18n="diagnostics.idle"></p>
+        <dl class="diagnostics">
+          <dt data-i18n="diagnostics.frequency"></dt>
+          <dd id="frequency">—</dd>
+          <dt data-i18n="diagnostics.clarity"></dt>
+          <dd id="clarity">—</dd>
+          <dt data-i18n="diagnostics.volume"></dt>
+          <dd id="volume">—</dd>
+        </dl>
+      </details>
+
+      <details>
+        <summary data-i18n="record.title"></summary>
+        <p data-i18n="record.help"></p>
+        <label class="check">
+          <input id="record" type="checkbox" /><span data-i18n="record.option"></span>
+        </label>
+        <p id="record-status" role="status"></p>
+        <p id="downloads" class="downloads" hidden>
+          <a id="download-wav" data-i18n="record.wav"></a>
+          <a id="download-json" data-i18n="record.json"></a>
+        </p>
+      </details>
+    </main>
+    <footer>
+      <p data-i18n="note.fingering"></p>
+      <p data-i18n="note.privacy"></p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

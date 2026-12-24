@@ -3,5 +3,22 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
-  "linter": { "rules": { "preset": "recommended" } }
+  "linter": { "rules": { "preset": "recommended" } },
+  "overrides": [
+    {
+      // Los textos de index.html los pone la app al arrancar (data-i18n), para que estén en un
+      // solo sitio y se puedan traducir. Estas reglas ven los elementos vacíos y dan falsos avisos.
+      "includes": ["index.html"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noLabelWithoutControl": "off",
+            "useHeadingContent": "off",
+            "useAnchorContent": "off",
+            "useValidAnchor": "off"
+          }
+        }
+      }
+    }
+  ]
 }

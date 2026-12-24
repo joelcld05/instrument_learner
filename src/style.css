@@ -1,0 +1,325 @@
+:root {
+  --ink: #1c1b1a;
+  --muted: #5d5a55;
+  --line: #d6d2c9;
+  --paper: #fbfaf7;
+  --accent: #0b57d0;
+  --good: #1a7f37;
+  --warn: #9a4d00;
+  --bad: #b3261e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 62rem;
+  padding: 1rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+header p,
+footer,
+.label {
+  color: var(--muted);
+}
+
+header p {
+  margin: 0;
+}
+
+footer {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+}
+
+/* `hidden` debe ganar a los `display` de abajo. */
+label[hidden],
+.downloads[hidden] {
+  display: none;
+}
+
+.chooser,
+.fields,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.chooser {
+  margin: 1rem 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+select,
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+select,
+input[type="number"],
+button {
+  min-height: 2.75rem; /* cómodo para el dedo en móvil */
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+input[type="number"] {
+  width: 7rem;
+}
+
+input[type="file"] {
+  max-width: 100%;
+}
+
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.error,
+.hint,
+.warnings {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  border-left: 0.3rem solid;
+}
+
+.error {
+  border-color: var(--bad);
+  background: #fdecea;
+}
+
+.hint,
+.warnings {
+  border-color: var(--warn);
+  background: #fff4e5;
+}
+
+.warnings {
+  padding-left: 2rem;
+}
+
+.practice {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.75rem 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+#progress {
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+
+.tuner {
+  display: grid;
+  grid-template-columns: auto auto minmax(10rem, 1fr);
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+}
+
+.tuner .note {
+  display: flex;
+  flex-direction: column;
+}
+
+.tuner strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner .reading p {
+  margin: 0.25rem 0 0;
+  min-height: 1.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner #status {
+  font-size: 1.1rem;
+}
+
+#status[data-status="inTune"] {
+  color: var(--good);
+}
+
+#status[data-status="high"],
+#status[data-status="low"] {
+  color: var(--warn);
+}
+
+#status[data-status="otherHigh"],
+#status[data-status="otherLow"] {
+  color: var(--bad);
+}
+
+/* Aguja de −50 a +50 cents; la franja marca la tolerancia. */
+.meter {
+  position: relative;
+  height: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  overflow: hidden;
+}
+
+.meter .zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #d7f0dc;
+}
+
+.meter .needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--ink);
+}
+
+#score {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  min-height: 8rem;
+}
+
+/* Estado de las notas en la partitura. El color nunca va solo: recuadro o marca lo acompañan. */
+#score .note-current path {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+#score .note-done path {
+  fill: var(--good);
+  stroke: var(--good);
+}
+
+#score .note-box {
+  fill: rgb(11 87 208 / 0.12);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+#score .note-check {
+  fill: var(--good);
+  font:
+    700 16px system-ui,
+    sans-serif;
+}
+
+details {
+  margin-top: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 1.75rem;
+}
+
+.fields {
+  margin-top: 0.75rem;
+}
+
+.diagnostics {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostics dd {
+  margin: 0;
+}
+
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+@media (max-width: 34rem) {
+  .tuner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tuner .reading {
+    grid-column: 1 / -1;
+  }
+
+  .controls button {
+    flex: 1 1 40%;
+  }
+}

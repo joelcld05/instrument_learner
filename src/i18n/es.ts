@@ -50,6 +50,7 @@ export const es = {
   'record.help':
     'Sirve para comprobar el reconocimiento con tu instrumento. El audio se queda en tu dispositivo: solo se guarda si lo descargas.',
   'record.recording': 'Grabando… {seconds} s',
+  'record.ready': 'Grabación lista: {seconds} s.',
   'record.full': 'La grabación ha llegado al máximo de {seconds} s.',
   'record.wav': 'Descargar audio (WAV)',
   'record.json': 'Descargar notas esperadas (JSON)',
@@ -73,10 +74,11 @@ export const es = {
   'error.noNotes': 'La partitura no tiene notas que se puedan estudiar.',
   'error.render': 'No se ha podido dibujar la partitura.',
 
-  'warning.grace': 'Se omiten {count} notas de adorno.',
-  'warning.chords': 'En {count} acordes o dobles cuerdas solo se pide la nota más aguda.',
-  'warning.unpitched': 'Se omiten {count} notas sin altura definida.',
-  'warning.outOfRange': '{count} notas quedan fuera del registro del instrumento.',
+  'warning.grace': 'Notas de adorno omitidas: {count}.',
+  'warning.chords':
+    'Acordes o dobles cuerdas: {count}. Solo se pide la nota más aguda de cada uno.',
+  'warning.unpitched': 'Notas sin altura definida omitidas: {count}.',
+  'warning.outOfRange': 'Notas fuera del registro del instrumento: {count}.',
   'warning.clef': 'La parte usa una clave que no es habitual en este instrumento.',
   'warning.jumps':
     'No se desarrollan los saltos D.C., D.S., Coda ni Fine: se sigue el orden escrito.',
