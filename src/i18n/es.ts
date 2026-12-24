@@ -1,0 +1,88 @@
+// Textos de la interfaz en español. Para traducir: copia este archivo (p. ej. `en.ts`),
+// traduce los valores y regístralo en `index.ts`. Las claves no se traducen.
+export const es = {
+  'instrument.violin': 'Violín',
+
+  'lesson.label': 'Lección',
+  'lesson.level': 'Nivel {level}',
+  'file.label': 'Tu partitura (.musicxml, .xml, .mxl)',
+  'file.own': 'Partitura propia: {name}',
+  'part.label': 'Parte',
+  'score.untitled': 'Sin título',
+
+  'control.start': 'Empezar',
+  'control.resume': 'Continuar',
+  'control.pause': 'Pausar',
+  'control.restart': 'Reiniciar',
+  'control.skip': 'Saltar nota',
+
+  'progress.position': 'Nota {current} de {total}',
+  'progress.errors': 'Errores: {count}',
+  'progress.finished': 'Has terminado: {hits} de {total} notas reconocidas.',
+  'progress.empty': 'Elige una lección o sube una partitura.',
+
+  'tuner.expected': 'Toca',
+  'tuner.detected': 'Suena',
+  'tuner.cents': '{cents} cents',
+  'tuning.inTune': 'Afinada',
+  'tuning.high': 'Alta',
+  'tuning.low': 'Baja',
+  'tuning.otherHigh': 'Otra nota, más aguda',
+  'tuning.otherLow': 'Otra nota, más grave',
+
+  'settings.title': 'Ajustes',
+  'settings.names': 'Nombres de las notas',
+  'names.solfege': 'Do-Re-Mi',
+  'names.letters': 'C-D-E',
+  'names.hidden': 'Ocultos',
+  'settings.a4': 'La4 (Hz)',
+  'settings.tolerance': 'Tolerancia (± cents)',
+  'settings.stable': 'Nota estable (ms)',
+
+  'diagnostics.title': 'Diagnóstico',
+  'diagnostics.frequency': 'Frecuencia',
+  'diagnostics.clarity': 'Claridad',
+  'diagnostics.volume': 'Volumen',
+  'diagnostics.idle': 'Pulsa «Empezar» para ver las lecturas del micrófono.',
+
+  'record.title': 'Grabación de prueba',
+  'record.option': 'Grabar mientras practico',
+  'record.help':
+    'Sirve para comprobar el reconocimiento con tu instrumento. El audio se queda en tu dispositivo: solo se guarda si lo descargas.',
+  'record.recording': 'Grabando… {seconds} s',
+  'record.full': 'La grabación ha llegado al máximo de {seconds} s.',
+  'record.wav': 'Descargar audio (WAV)',
+  'record.json': 'Descargar notas esperadas (JSON)',
+
+  'mic.insecure':
+    'El navegador solo permite usar el micrófono en páginas seguras (HTTPS) o en localhost.',
+  'mic.denied':
+    'No hay permiso para usar el micrófono. Actívalo en los ajustes del navegador para esta página y vuelve a pulsar «Empezar».',
+  'mic.missing': 'No se ha encontrado ningún micrófono.',
+  'mic.error': 'No se ha podido abrir el micrófono.',
+  'mic.noSound':
+    'No se detecta ninguna nota. Acerca el instrumento al micrófono y comprueba que el navegador usa el micrófono correcto.',
+
+  'error.tooLarge': 'El archivo es demasiado grande.',
+  'error.badMxl': 'El archivo .mxl está dañado o no contiene una partitura.',
+  'error.notXml': 'El archivo no es un XML válido.',
+  'error.entities': 'El archivo declara entidades XML y no se abre por seguridad.',
+  'error.timewise':
+    'La partitura usa el formato «score-timewise», que todavía no se admite. Expórtala como MusicXML normal (partwise).',
+  'error.notMusicXml': 'El archivo no es una partitura MusicXML.',
+  'error.noNotes': 'La partitura no tiene notas que se puedan estudiar.',
+  'error.render': 'No se ha podido dibujar la partitura.',
+
+  'warning.grace': 'Se omiten {count} notas de adorno.',
+  'warning.chords': 'En {count} acordes o dobles cuerdas solo se pide la nota más aguda.',
+  'warning.unpitched': 'Se omiten {count} notas sin altura definida.',
+  'warning.outOfRange': '{count} notas quedan fuera del registro del instrumento.',
+  'warning.clef': 'La parte usa una clave que no es habitual en este instrumento.',
+  'warning.jumps':
+    'No se desarrollan los saltos D.C., D.S., Coda ni Fine: se sigue el orden escrito.',
+  'warning.truncated': 'La partitura es muy larga: solo se estudian las primeras {count} notas.',
+
+  'note.fingering':
+    'El micrófono solo comprueba la altura de cada nota. No puede saber qué cuerda ni qué dedo usas.',
+  'note.privacy': 'Sin cuentas ni servidor: el audio y tus archivos no salen de este dispositivo.',
+} as const;
