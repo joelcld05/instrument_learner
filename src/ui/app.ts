@@ -13,6 +13,7 @@ import {
   tuning,
 } from '../core/pitch.ts';
 import { localized, type MessageKey, t } from '../i18n/index.ts';
+import { suggestFingering } from '../instruments/fingering.ts';
 import { instruments } from '../instruments/index.ts';
 import { lessonsFor, loadLesson } from '../lessons/index.ts';
 import { createMatcher, holdMs, type Matcher } from '../matcher/matcher.ts';
@@ -24,6 +25,7 @@ import {
   ScoreError,
   type ScorePart,
 } from '../score/musicxml.ts';
+import { createFingerboard, drawFingerboard } from './fingerboard.ts';
 import { createScoreView } from './score-view.ts';
 
 const OWN_SCORE = 'own';
@@ -91,6 +93,9 @@ export function startApp(): void {
     hold: byId<HTMLProgressElement>('hold'),
     tempo: byId<HTMLInputElement>('tempo'),
     sustain: byId<HTMLInputElement>('sustain'),
+    fingerboard: byId('fingerboard'),
+    fingerboardText: byId('fingerboard-text'),
+    showFingerboard: byId<HTMLInputElement>('show-fingerboard'),
     title: byId('title'),
     names: byId<HTMLSelectElement>('names'),
     a4: byId<HTMLInputElement>('a4'),
@@ -106,6 +111,9 @@ export function startApp(): void {
     downloadWav: byId<HTMLAnchorElement>('download-wav'),
     downloadJson: byId<HTMLAnchorElement>('download-json'),
   };
+
+  const fingerboardSvg = createFingerboard();
+  el.fingerboard.prepend(fingerboardSvg);
 
   const total = () => part?.notes.length ?? 0;
   const index = () => matcher?.index ?? 0;
@@ -138,6 +146,30 @@ export function startApp(): void {
     }
     view.setProgress(index(), done, scroll);
     renderTuner();
+    renderFingerboard();
+  }
+
+  /** Cuerda y dedo sugeridos para la nota que toca. Es una ayuda: no se comprueba. */
+  function renderFingerboard(): void {
+    const { strings } = profile;
+    const expected = expectedNote();
+    el.fingerboard.hidden = !el.showFingerboard.checked || !strings || !expected;
+    if (!strings || !expected || el.fingerboard.hidden) return;
+    // El nombre de las cuerdas se muestra aunque los nombres de las notas estén ocultos.
+    const style = naming === 'hidden' ? 'solfege' : naming;
+    const names = strings.map((open) => noteName(midiToSpelling(open), style).replace(/\d+$/, ''));
+    const fingering = suggestFingering(expected.soundingMidi, profile);
+    drawFingerboard(fingerboardSvg, profile, fingering, names);
+    let text = '—';
+    if (fingering) {
+      const string = names[fingering.string];
+      const { finger } = fingering;
+      if (finger === 0) text = t('fingerboard.open', { string });
+      else if (finger === null) text = t('fingerboard.high', { string });
+      else text = t('fingerboard.finger', { string, finger });
+    }
+    el.fingerboardText.textContent = text;
+    fingerboardSvg.setAttribute('aria-label', text);
   }
 
   function renderTuner(): void {
@@ -448,9 +480,11 @@ export function startApp(): void {
   el.sustain.addEventListener('change', () => {
     detection.sustain = el.sustain.checked;
   });
+  el.showFingerboard.addEventListener('change', renderFingerboard);
   el.names.addEventListener('change', () => {
     naming = el.names.value as NoteNaming;
     renderTuner();
+    renderFingerboard();
   });
 
   el.start.addEventListener('click', () => void start());

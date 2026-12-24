@@ -23,12 +23,14 @@ para añadir más instrumentos.
 - Nota sostenida: cada nota hay que mantenerla afinada y sin oscilar durante su duración escrita, al
   tempo que elijas (60 negras por minuto por defecto). Una barra muestra cuánto falta. Se puede
   desactivar en «Ajustes».
+- Diapasón: un dibujo de las cuerdas marca en qué cuerda y dónde poner el dedo para la nota
+  actual (primera posición). Es una sugerencia y se puede ocultar en «Ajustes».
 - Nombres Do-Re-Mi, C-D-E u ocultos. La4 ajustable entre 430 y 450 Hz.
 - Panel de diagnóstico (frecuencia, claridad y volumen).
 - Grabación de prueba opcional, descargable como WAV más un JSON con las notas esperadas.
 
-El micrófono solo permite comprobar la altura de cada nota. No distingue la cuerda ni el dedo, así
-que la app no dice nada sobre la digitación.
+El micrófono solo permite comprobar la altura de cada nota. No distingue la cuerda ni el dedo: el
+diapasón propone una digitación, pero la app nunca afirma que la que usas sea correcta.
 
 ## Cómo ejecutarla
 
@@ -125,6 +127,9 @@ El nombre de la aplicación es provisional y se define solo en `src/config.ts`.
   casillas de primera y segunda vez.
 - No se admite MusicXML `score-timewise`.
 - En acordes, dobles cuerdas y voces simultáneas solo se pide la nota más aguda (se avisa).
+- El diapasón propone siempre la digitación más sencilla de primera posición (cuerda al aire antes
+  que cuarto dedo) y no lee las digitaciones escritas en el MusicXML. Más arriba de la primera
+  posición marca el punto en la cuerda, sin dedo. Las distancias son orientativas.
 - No se guardan ajustes ni progreso. No hay ritmo, metrónomo ni afinador independiente.
 
 ## Hoja de ruta

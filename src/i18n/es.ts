@@ -31,6 +31,11 @@ export const es = {
   'tuning.otherHigh': 'Otra nota, más aguda',
   'tuning.otherLow': 'Otra nota, más grave',
 
+  'fingerboard.open': 'Cuerda {string} al aire',
+  'fingerboard.finger': 'Cuerda {string}, dedo {finger}',
+  'fingerboard.high': 'Cuerda {string}, más arriba de la primera posición',
+  'fingerboard.note': 'Digitación sugerida. La app no comprueba la cuerda ni el dedo.',
+
   'settings.title': 'Ajustes',
   'settings.names': 'Nombres de las notas',
   'names.solfege': 'Do-Re-Mi',
@@ -40,6 +45,7 @@ export const es = {
   'settings.tolerance': 'Tolerancia (± cents)',
   'settings.stable': 'Nota estable mínima (ms)',
   'settings.sustain': 'Sostener cada nota su duración, afinada y sin oscilar',
+  'settings.fingerboard': 'Mostrar el diapasón con la cuerda y el dedo',
   'settings.tempo': 'Tempo (negras por minuto)',
 
   'diagnostics.title': 'Diagnóstico',

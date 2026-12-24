@@ -162,7 +162,8 @@ button:disabled {
   padding-left: 2rem;
 }
 
-.practice {
+/* Lo que se mira mientras se toca queda a la vista al desplazar la partitura. */
+.live {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -176,7 +177,103 @@ button:disabled {
   font-weight: 600;
 }
 
+.practice-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+/* Diapasón: cuerda y dedo sugeridos para la nota actual. */
+.fingerboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 8.5rem;
+  margin: 0;
+  text-align: center;
+}
+
+.fingerboard[hidden] {
+  display: none;
+}
+
+.fingerboard svg {
+  width: 6.5rem;
+}
+
+.fingerboard figcaption {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.fingerboard small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.fingerboard .board {
+  fill: #2e241d;
+}
+
+.fingerboard .nut {
+  stroke: #e9e2d0;
+  stroke-width: 5;
+}
+
+.fingerboard .guide {
+  stroke: #e9e2d0;
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.fingerboard .string {
+  stroke: #b9b2a5;
+}
+
+.fingerboard .string.active {
+  stroke: #ffd35a;
+}
+
+.fingerboard text {
+  text-anchor: middle;
+  font:
+    600 13px system-ui,
+    sans-serif;
+  fill: var(--muted);
+}
+
+.fingerboard .name.active {
+  fill: var(--ink);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.fingerboard .dot {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.fingerboard .dot.open {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.fingerboard .finger {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.fingerboard .finger.open {
+  fill: var(--accent);
+}
+
 .tuner {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: auto auto minmax(10rem, 1fr);
   gap: 0.5rem 1.5rem;

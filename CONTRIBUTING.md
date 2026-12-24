@@ -77,6 +77,8 @@ Las lecciones de un instrumento deben estar revisadas por un profesor antes de p
    - `transposition`: semitonos entre la nota escrita y la que suena (un clarinete en Si♭ es `-2`).
      Si un MusicXML ya trae `<transpose>`, manda el archivo.
    - `strings`: cuerdas al aire, si las tiene.
+   - `fingerboard`: qué dedo pisa cada semitono en primera posición y dónde van las guías. Con
+     `strings` y `fingerboard` la app dibuja el diapasón; sin ellos no lo muestra.
    - `detection`: tolerancia, nota estable, claridad, volumen mínimo y ventana. La ventana debe
      abarcar varios periodos de la nota más grave (unos 40 ms para Sol3, unos 90 ms para un bajo).
    - `polyphonic`: por ahora el motor solo reconoce una nota cada vez.
